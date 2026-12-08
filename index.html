@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>خفّان — برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا</title>
+<meta name="description" content="خفّان — برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا: تغذية متوازنة، حركة، نوم، عادات وقياسات — تطبيق يعمل على هاتفك وبياناتك على جهازك فقط.">
+<style>
+@font-face{font-family:'Cairo';src:url('./app/fonts/cairo-arabic.woff2') format('woff2');font-weight:200 1000;font-display:swap}
+@font-face{font-family:'Cairo';src:url('./app/fonts/cairo-latin.woff2') format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--green:#0C3B2E;--green2:#136A50;--dark:#0A2E23;--brass:#BC7434;--brass2:#A96A2A;--bg:#F7F8F6;--soft:#E9F0EA;--ink:#1d2420;--muted:#5c665e;--line:#dfe5df}
+*{box-sizing:border-box}
+body{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);margin:0;font-size:18px;line-height:1.8}
+.wrap{max-width:1020px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:10;background:rgba(12,59,46,.97);color:#fff;box-shadow:0 2px 10px rgba(10,46,35,.25)}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:58px}
+.logo{font-size:22px;font-weight:900;letter-spacing:.2px}
+.logo span{color:#E9C48A}
+header nav{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
+header nav a{color:#e7efe9;text-decoration:none;font-size:15.5px;padding:6px 10px;border-radius:10px}
+header nav a:hover{background:rgba(255,255,255,.12)}
+.hero{background:linear-gradient(160deg,var(--dark),var(--green) 55%,var(--green2));color:#fff;padding:52px 0 46px;text-align:center}
+.hero h1{font-size:40px;line-height:1.35;margin:0 0 8px;font-weight:900}
+.hero h1 .brand{color:#E9C48A}
+.hero .sub{font-size:21px;color:#dcebe1;max-width:720px;margin:0 auto 10px}
+.hero .tag{display:inline-block;background:rgba(188,116,52,.22);border:1.5px solid var(--brass);color:#F3D9AE;border-radius:999px;padding:3px 16px;font-size:15.5px;margin-bottom:16px}
+.benefits{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0 24px}
+.benefits span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 14px;font-size:16px}
+.cta{display:inline-block;background:linear-gradient(180deg,#BD7F3A,#A96A2A 60%,#8F551F);color:#fff;font-family:inherit;font-size:20px;font-weight:800;border:none;border-radius:16px;padding:14px 34px;cursor:pointer;text-decoration:none;box-shadow:0 6px 18px rgba(10,46,35,.35);min-height:58px}
+.cta:hover{filter:brightness(1.06)}
+.hero .micro{color:#bcd2c3;font-size:15px;margin-top:12px}
+section{padding:42px 0 8px}
+h2.stitle{color:var(--green);font-size:27px;text-align:center;margin:0 0 6px;font-weight:900}
+.ssub{text-align:center;color:var(--muted);max-width:680px;margin:0 auto 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 1px 3px rgba(10,46,35,.05)}
+.card h3{color:var(--green);margin:2px 0 6px;font-size:19.5px}
+.card p{margin:0;color:#39423c;font-size:16.5px}
+.card .ic{font-size:26px;display:block;margin-bottom:4px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;counter-reset:st}
+.step{background:var(--soft);border-radius:18px;padding:18px;text-align:center}
+.step b{display:block;color:var(--green);font-size:19px;margin-bottom:4px}
+.step p{margin:0;color:#39423c;font-size:16.5px}
+.pricebox{background:#fff;border:2px solid var(--brass);border-radius:22px;max-width:560px;margin:0 auto;padding:26px 22px;text-align:center;box-shadow:0 10px 30px rgba(10,46,35,.1)}
+.market{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.market button{font-family:inherit;font-size:16.5px;font-weight:700;border:2px solid var(--green);background:#fff;color:var(--green);border-radius:999px;padding:7px 18px;cursor:pointer;min-height:46px}
+.market button.on{background:var(--green);color:#fff}
+.price{font-size:46px;font-weight:900;color:var(--green);line-height:1.2}
+.price small{font-size:20px;color:var(--muted);font-weight:700}
+.was{color:var(--muted);text-decoration:line-through;font-size:20px}
+.launch{display:inline-block;background:#FAF3E7;color:var(--brass2);border:1.5px solid var(--brass);border-radius:999px;padding:2px 14px;font-size:15.5px;font-weight:700;margin-bottom:8px}
+.pricebox ul{text-align:right;max-width:380px;margin:14px auto;padding:0 18px;color:#39423c;font-size:16.5px}
+.disc{background:#FAF3E7;border:1.5px solid #E4CDA3;border-radius:16px;padding:16px 18px;color:#5d4a26;font-size:16px;max-width:820px;margin:26px auto}
+details{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 auto 10px;max-width:820px}
+details summary{font-weight:800;color:var(--green);cursor:pointer;font-size:17.5px}
+details p{color:#39423c;font-size:16.5px;margin:8px 0 2px}
+footer{background:var(--dark);color:#cfe0d6;text-align:center;padding:26px 16px;margin-top:44px;font-size:15.5px}
+footer b{color:#fff}
+@media(max-width:560px){.hero h1{font-size:31px}.hero .sub{font-size:18.5px}.price{font-size:38px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo">خفّان <span>✦</span></div>
+<nav><a href="#features">المزايا</a><a href="#inside">ما بداخل التطبيق</a><a href="#price">السعر</a><a href="#faq">أسئلة شائعة</a></nav></div></header>
+
+<div class="hero"><div class="wrap">
+<div class="tag">برنامج متكامل · ١٢ أسبوعًا · تطبيق على هاتفك</div>
+<h1><span class="brand">خفّان</span><br>برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا</h1>
+<p class="sub">منظومة واحدة تجمع التغذية المتوازنة والحركة والنوم وبناء العادات والقياس والمراجعة الأسبوعية — بخطوات يومية صغيرة ثابتة، من غير حرمان ومن غير عدّ سعرات معقّد.</p>
+<div class="benefits"><span>⚖️ إدارة الوزن</span><span>⚡ طاقة أعلى</span><span>😴 نوم أعمق</span><span>💪 لياقة وحركة</span><span>🎯 عادات تدوم</span><span>📏 محيط بطن أصغر ضمن النتائج</span></div>
+<a class="cta" href="#price">ابدأ رحلتك الآن</a>
+<div class="micro">دفعة واحدة · تفعيل فوري بكود خاص بك · بياناتك على جهازك فقط</div>
+</div></div>
+
+<section id="features"><div class="wrap">
+<h2 class="stitle">ليه خفّان؟</h2>
+<p class="ssub">لأن أغلب الحميات تسقط عند أول أسبوع صعب. هذا البرنامج مصمم حول حياتك الحقيقية: أيام صعبة لها «وضع مصغّر»، وعزومة لها بطاقة، وهضبة لها بروتوكول — والتزام ٨٠٪ عندنا نجاح كامل.</p>
+<div class="grid">
+<div class="card"><span class="ic">🍽️</span><h3>تغذية بنظام الطبق</h3><p>ركّب طبقك بقياسات يدك وطبقك — من غير ميزان مطبخ ولا جداول سعرات مرهقة، وبتبديل حر داخل كل وجبة عشان ما تملّش.</p></div>
+<div class="card"><span class="ic">🚶</span><h3>حركة تناسب يومك</h3><p>سلّم مشي متدرج + جلسات مقاومة بوزن الجسم في البيت بلا أجهزة، ومسار جيم كامل لو مشترك — بمؤقّتات ومشغّل تمرين خطوة بخطوة.</p></div>
+<div class="card"><span class="ic">🧠</span><h3>مهارة كل أسبوع</h3><p>منهج مهارات ١٢ أسبوعًا: هندسة البيئة، محو أمية الجوع والشبع، معركة السكر، إغلاق الليل، الأكل تحت الضغط، وفهم الهضبة.</p></div>
+<div class="card"><span class="ic">📊</span><h3>قياس ومراجعة ذكية</h3><p>قياسات أسبوعية، رسوم اتجاه، مراجعة أسبوعية في ١٠ دقائق، ومحطات تقدم وشهادات تحتفل بجهدك — مبنية على أرقام بدايتك أنت.</p></div>
+<div class="card"><span class="ic">🩺</span><h3>مربوط بطبيبك</h3><p>صفحة طبيب تولّد تقرير زيارة من صفحة واحدة من بياناتك، وأسئلة معدّة لطبيبك المعالج — البرنامج ينظّم يومك، والقرار الطبي يبقى لطبيبك.</p></div>
+<div class="card"><span class="ic">🔒</span><h3>خصوصية كاملة</h3><p>كل بياناتك على جهازك فقط — لا حسابات، لا خوادم، لا إعلانات. قفل برقم سري، نسخ احتياطي بيدك، ويعمل دون اتصال بعد أول تحميل.</p></div>
+</div></div></section>
+
+<section id="inside"><div class="wrap">
+<h2 class="stitle">ما بداخل التطبيق</h2>
+<p class="ssub">سبع صفحات متكاملة + دليل كامل من خمسة أقسام يرافقك من الأسبوع صفر حتى مرحلة الحفاظ.</p>
+<div class="grid">
+<div class="card"><h3>🏠 الرئيسية</h3><p>واجبات اليوم، نقراتك الأربع (مشي · ماء · نوم · قياس)، وصفة اليوم الصحية، ومؤقّت صيام متقطع اختياري، وسجل سعرات بأشهر الأكلات.</p></div>
+<div class="card"><h3>📏 قياساتي</h3><p>بطاقة بداية، قياسات أسبوعية، سلّم محطات التقدم، خزنة صور التقدم، وحاسبة جسم (مؤشر كتلة · حرق يومي · هدف بروتين).</p></div>
+<div class="card"><h3>📖 البرنامج والدليل</h3><p>الدليل الكامل: القواعد الذهبية، التغذية بالطبق، الحركة بيت وجيم، النوم والسلوك ومنهج المهارات، والقياس والمراجعات والحفاظ.</p></div>
+<div class="card"><h3>🎬 فيديوهات تعليمية</h3><p>كل تمرين وتقنية أساسية لها فيديو توضيحي — شوف الحركة صح قبل ما تعملها.</p></div>
+<div class="card"><h3>📝 مراجعتي</h3><p>مراجعة أسبوعية موجّهة، معالج هضبة، وبروتوكول انتكاس — عشان أي تعثّر يتحول لخطوة عودة في نفس اليوم.</p></div>
+<div class="card"><h3>🩺 صفحة الطبيب</h3><p>تقرير زيارة جاهز للطباعة + أسئلة معدّة لطبيبك + صندوق إنذار أحمر يوجّهك للرعاية العاجلة عند الحاجة.</p></div>
+</div></div></section>
+
+<section><div class="wrap">
+<h2 class="stitle">كيف تبدأ؟</h2>
+<p class="ssub">ثلاث خطوات — من غير متاجر تطبيقات ولا اشتراكات شهرية.</p>
+<div class="steps">
+<div class="step"><b>١ · اطلب عبر واتساب</b><p>اضغط زر الطلب بالأسفل، وادفع بالوسيلة المتفق عليها في المحادثة.</p></div>
+<div class="step"><b>٢ · استلم التطبيق وكودك</b><p>يصلك رابط التطبيق + كود تفعيل خاص بك بصيغة BRAND-XXXXXX-XXXX.</p></div>
+<div class="step"><b>٣ · فعّل وابدأ</b><p>افتح التطبيق، اختر رقمك السري، اكتب كود التفعيل من الإعدادات، وسجّل بطاقة بدايتك — رحلتك تبدأ من يومها.</p></div>
+</div></div></section>
+
+<section id="price"><div class="wrap">
+<h2 class="stitle">السعر — دفعة واحدة، بلا اشتراك</h2>
+<p class="ssub">السعر يظهر حسب سوقك. بدّل يدويًا لو سافرت أو تستخدم VPN:</p>
+<div class="pricebox">
+<div class="market" role="group" aria-label="اختر سوقك">
+<button type="button" data-mkt="eg" onclick="setMarket('eg')">🇪🇬 أنا في: مصر</button>
+<button type="button" data-mkt="gulf" onclick="setMarket('gulf')">🇸🇦 الخليج</button>
+<button type="button" data-mkt="global" onclick="setMarket('global')">🌍 بلد آخر</button>
+</div>
+<div><span class="launch">سعر الإطلاق التجريبي — لفترة محدودة</span></div>
+<div class="price"><span id="priceNow">—</span> <small id="priceCur"></small></div>
+<div class="was" id="priceWas"></div>
+<ul>
+<li>البرنامج الكامل ١٢ أسبوعًا + مرحلة الحفاظ</li>
+<li>كل صفحات التطبيق والدليل والفيديوهات</li>
+<li>تفعيل على جهازك بكود خاص بك</li>
+<li>بياناتك على جهازك فقط — خصوصية كاملة</li>
+<li>تحديثات النسخة الحالية مشمولة</li>
+</ul>
+<a class="cta" id="waBtn" href="#" target="_blank" rel="noopener">اطلب عبر واتساب الآن</a>
+<div class="micro" style="color:var(--muted);font-size:14.5px;margin-top:10px">الدفع والتسليم يتمّان يدويًا عبر محادثة واتساب — بسيط وآمن.</div>
+</div>
+<div class="disc"><b>إخلاء مسؤولية:</b> خفّان برنامج عافية عامة تعليمي لإدارة الوزن ونمط الحياة الصحي — ليس جهازًا طبيًا ولا بديلًا عن طبيبك المعالج، ولا يشخّص ولا يصف علاجًا. النتائج تختلف من شخص لآخر حسب الالتزام والحالة الصحية، ولا نعد بنتائج رقمية محددة. استشر طبيبك قبل بدء أي برنامج غذائي أو رياضي، خاصة مع أي حالة صحية أو أدوية.</div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+<h2 class="stitle">أسئلة شائعة</h2>
+<p class="ssub"></p>
+<details><summary>هل أحتاج اشتراك جيم؟</summary><p>لا. مسار البيت بوزن الجسم وبلا أجهزة مكتمل بذاته. ولو مشترك في جيم، فيه مسار جيم كامل بالتوازي — اختر ما يناسب يومك.</p></details>
+<details><summary>هل سأعدّ السعرات كل يوم؟</summary><p>النظام الأساسي هو «الطبق» بقياسات اليد — من غير عدّ إلزامي. ولمن يحب الرقم، يوجد سجل سعرات اختياري وحاسبة جسم تقدّر احتياجك اليومي.</p></details>
+<details><summary>أنا آخذ أدوية / عندي حالة صحية — هل يناسبني؟</summary><p>البرنامج عافية عامة تعليمي ولا يتدخل في أي علاج. راجع طبيبك المعالج قبل البدء، وصفحة الطبيب داخل التطبيق تجهّز لك تقريرًا وأسئلة لعرضها عليه.</p></details>
+<details><summary>أين تُحفظ بياناتي؟</summary><p>على جهازك فقط. لا خوادم ولا حسابات ولا تتبّع. وتوجد نسخة احتياطية تصدرها بنفسك وتحفظها أين تشاء.</p></details>
+<details><summary>كيف يصلني التطبيق بعد الدفع؟</summary><p>عبر واتساب: رابط التطبيق + كود تفعيل خاص بك. تفتحه على هاتفك، تثبّته كتطبيق، وتفعّله بالكود من بطاقة «تفعيل نسختك» في الإعدادات.</p></details>
+<details><summary>هل يعمل دون إنترنت؟</summary><p>نعم — بعد أول تحميل يعمل التطبيق دون اتصال (الفيديوهات التعليمية وحدها تحتاج إنترنت لأنها على يوتيوب).</p></details>
+<details><summary>هل السعر شهري؟</summary><p>لا. دفعة واحدة مقابل البرنامج الكامل — بلا اشتراك وبلا تجديد تلقائي.</p></details>
+</div></section>
+
+<footer><b>خفّان</b> — برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا<br>عافية عامة تعليمية — ليست بديلًا عن الاستشارة الطبية.</footer>
+
+<script>
+var MARKETS={
+  eg:{name:'مصر',now:'٢٩٩',cur:'جنيه',was:'السعر الكامل: ٥٩٩ جنيه',msg:'أهلًا، أريد شراء برنامج خفّان (السوق: مصر — سعر الإطلاق: ٢٩٩ جنيه بدل ٥٩٩). ما خطوات الدفع والتفعيل؟'},
+  gulf:{name:'الخليج',now:'٩٩',cur:'ريال',was:'السعر الكامل: ١٤٩ ريال',msg:'أهلًا، أريد شراء برنامج خفّان (السوق: الخليج — سعر الإطلاق: ٩٩ ريال بدل ١٤٩). ما خطوات الدفع والتفعيل؟'},
+  global:{name:'عالمي',now:'$19',cur:'',was:'السعر الكامل: $39',msg:'أهلًا، أريد شراء برنامج خفّان (السوق: عالمي — سعر الإطلاق: $19 بدل $39). ما خطوات الدفع والتفعيل؟'}
+};
+function detectMarket(){
+  try{
+    var tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||'');
+    var loc=((navigator.language||'')+'').toLowerCase();
+    if(tz==='Africa/Cairo'||loc.indexOf('ar-eg')===0) return 'eg';
+    var gulfTz=['Asia/Riyadh','Asia/Dubai','Asia/Qatar','Asia/Kuwait','Asia/Bahrain','Asia/Muscat'];
+    if(gulfTz.indexOf(tz)>=0||/ar-(sa|ae|qa|kw|bh|om)/.test(loc)) return 'gulf';
+  }catch(e){}
+  return 'global';
+}
+function setMarket(m){
+  var M=MARKETS[m]; if(!M) return;
+  document.getElementById('priceNow').textContent=M.now;
+  document.getElementById('priceCur').textContent=M.cur;
+  document.getElementById('priceWas').textContent=M.was;
+  document.getElementById('waBtn').href='https://wa.me/201156307605?text='+encodeURIComponent(M.msg);
+  var btns=document.querySelectorAll('.market button');
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-mkt')===m);
+}
+setMarket(detectMarket());
+</script>
+</body>
+</html>
