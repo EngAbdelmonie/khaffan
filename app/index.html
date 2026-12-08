@@ -259,7 +259,7 @@ html[data-theme="dark"] .dot.y{box-shadow:0 0 0 3px #4a3a10}
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-var APP_VERSION = '1.0.0';
+var APP_VERSION = '1.1.0';
 var ICONS={
 'home':'<path d="M3 10.8 12 3l9 7.8"/><path d="M5.5 9.8V20a1.5 1.5 0 0 0 1.5 1.5h3.5v-6h3v6H17a1.5 1.5 0 0 0 1.5-1.5V9.8"/>',
 'ruler':'<path d="M3.5 16.5 16.5 3.5a1.8 1.8 0 0 1 2.5 0l1.5 1.5a1.8 1.8 0 0 1 0 2.5L7.5 20.5a1.8 1.8 0 0 1-2.5 0L3.5 19a1.8 1.8 0 0 1 0-2.5z"/><path d="m8 16 1.8 1.8M11 13l1.8 1.8M14 10l1.8 1.8"/>',
@@ -3325,5 +3325,59 @@ renderHome=function(){
 /* Dark mode: sunset-auto watcher (theme functions are defined in head). */
 setInterval(function(){ if(themeMode()==='auto'){ var was=document.documentElement.getAttribute('data-theme')==='dark'; applyTheme(); var now=document.documentElement.getAttribute('data-theme')==='dark'; if(was!==now && typeof showPage==='function') showPage(currentPage||'home'); } },60000);
 </script>
+<style>
+html,body{overflow-x:hidden}
+img,video,canvas,svg{max-width:100%}
+.moresheet{position:fixed;inset:0;z-index:120;display:none}
+.moresheet.on{display:block}
+.moresheet .bk{position:absolute;inset:0;background:rgba(10,46,35,.45)}
+.moresheet .panel{position:absolute;right:0;left:0;bottom:0;background:var(--bg);border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 34px rgba(10,46,35,.3);animation:pageIn .18s ease-out}
+.moresheet .panel h3{margin:2px 4px 10px;color:var(--green)}
+.moregrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.moregrid button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 8px;font-size:17px;border-radius:16px;min-height:96px}
+@media (max-width:480px){ .hero2 img.cap{width:104px;height:158px} .kv{font-size:16.5px} }
+</style>
+<script>
+/* ===== قانون «التطبيق مش صفحة هبوط»: تنقّل سفلي مدمج ٤ وجهات + «المزيد» ===== */
+(function(){
+  var nav=document.getElementById('bottomnav'); if(!nav) return;
+  var keep={};
+  nav.querySelectorAll('button').forEach(function(b){ keep[b.getAttribute('data-page')]=b.innerHTML; });
+  var dots='<span class="ni"><svg class="icx" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></span>المزيد';
+  nav.innerHTML=''
+    +'<button data-page="home">'+(keep.home||'الرئيسية')+'</button>'
+    +'<button data-page="measure">'+(keep.measure||'قياساتي')+'</button>'
+    +'<button data-page="programme">'+(keep.programme||'البرنامج')+'</button>'
+    +'<button data-morenav="1">'+dots+'</button>';
+  var sheet=document.createElement('div');
+  sheet.className='moresheet'; sheet.id='moreSheet';
+  sheet.innerHTML='<div class="bk" data-close="1"></div><div class="panel"><h3>المزيد</h3><div class="moregrid">'
+    +'<button data-goto="videos">'+(keep.videos||'فيديو')+'</button>'
+    +'<button data-goto="review">'+(keep.review||'مراجعتي')+'</button>'
+    +'<button data-goto="doctor">'+(keep.doctor||'الدكتور')+'</button>'
+    +'<button data-goto="library"><span class="ni">'+ic('book',24)+'</span>المكتبة</button>'
+    +'</div></div>';
+  document.body.appendChild(sheet);
+  function openSheet(){ sheet.classList.add('on'); }
+  function closeSheet(){ sheet.classList.remove('on'); }
+  nav.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(b.getAttribute('data-morenav')){ openSheet(); return; }
+      closeSheet(); showPage(b.getAttribute('data-page'));
+    });
+  });
+  sheet.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){ closeSheet(); showPage(b.getAttribute('data-goto')); });
+  });
+  sheet.querySelector('[data-close]').addEventListener('click',closeSheet);
+  var _spNav=showPage;
+  showPage=function(p){
+    _spNav(p);
+    var inMore=['videos','review','doctor','library'].indexOf(p)>=0;
+    nav.querySelectorAll('button').forEach(function(b){ if(b.getAttribute('data-morenav')) b.classList.toggle('on', inMore); });
+  };
+})();
+</script>
+
 </body>
 </html>
