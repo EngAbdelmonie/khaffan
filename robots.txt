@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /khaffan/$
+Disallow: /khaffan/app/
+Sitemap: https://engabdelmonie.github.io/khaffan/sitemap.xml
