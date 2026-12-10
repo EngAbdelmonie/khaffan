@@ -259,7 +259,7 @@ html[data-theme="dark"] .dot.y{box-shadow:0 0 0 3px #4a3a10}
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-var APP_VERSION = '1.1.0';
+var APP_VERSION='1.2.0';
 var ICONS={
 'home':'<path d="M3 10.8 12 3l9 7.8"/><path d="M5.5 9.8V20a1.5 1.5 0 0 0 1.5 1.5h3.5v-6h3v6H17a1.5 1.5 0 0 0 1.5-1.5V9.8"/>',
 'ruler':'<path d="M3.5 16.5 16.5 3.5a1.8 1.8 0 0 1 2.5 0l1.5 1.5a1.8 1.8 0 0 1 0 2.5L7.5 20.5a1.8 1.8 0 0 1-2.5 0L3.5 19a1.8 1.8 0 0 1 0-2.5z"/><path d="m8 16 1.8 1.8M11 13l1.8 1.8M14 10l1.8 1.8"/>',
@@ -3377,6 +3377,175 @@ img,video,canvas,svg{max-width:100%}
     nav.querySelectorAll('button').forEach(function(b){ if(b.getAttribute('data-morenav')) b.classList.toggle('on', inMore); });
   };
 })();
+</script>
+
+<!-- ===== لوحة التحكم المدمجة (إعادة تصميم رئيسية خفّان — لوحة تحكم مدمجة) =====
+     الرئيسية لوحة لا صفحة هبوط: شريط أرقام مضغوط + شبكة وصول سريع لكل
+     الخدمات في أول شاشة، والمحتوى الطويل مطوي في أقسام قابلة للفتح.
+     لا تغيير في البيانات أو مفاتيح التخزين أو القفل — إعادة ترتيب عرض فقط،
+     بنفس نمط أغلفة renderHome المتعاقبة في الكود. -->
+<style>
+.topbar{padding:6px 14px}
+.dash{background:linear-gradient(150deg,#17684e,#0c3b2e 55%,#0a2e23);color:#fff;border-radius:22px;padding:10px 12px 9px;margin:2px 0 8px;box-shadow:0 14px 28px -14px rgba(10,46,35,.5)}
+.dash-top{display:flex;align-items:center;gap:10px}
+.dash-top img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.55);flex:none}
+.dash-greet{font-size:17px;font-weight:900;line-height:1.35;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-streak{flex:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:bold}
+.dash-stats{display:flex;gap:8px;margin-top:8px}
+.dash-stat{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:7px 4px 6px;text-align:center;min-width:0}
+.dash-stat .v{display:block;font-size:19px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.dash-stat .v small{font-size:12.5px;font-weight:bold}
+.dash-stat .k{display:block;font-size:12px;color:#cfe0d6;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-bar{height:7px;background:rgba(255,255,255,.22);border-radius:99px;margin-top:8px;overflow:hidden}
+.dash-bar i{display:block;height:100%;background:linear-gradient(90deg,#e0a458,#bc7434);border-radius:99px}
+.dash-note{font-size:12.5px;color:#d8e6da;margin-top:5px}
+.qa-title{font-size:15px;font-weight:900;color:var(--green);margin:8px 2px 6px}
+html[data-theme="dark"] .qa-title{color:#a9cdb6}
+.qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qa-tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:7px 2px 6px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;font-family:inherit;box-shadow:0 1px 2px rgba(10,46,35,.05)}
+.qa-tile:active{transform:scale(.97)}
+.qa-tile .qi{width:36px;height:36px;border-radius:50%;background:var(--green-soft);color:var(--green2);display:flex;align-items:center;justify-content:center;flex:none}
+.qa-tile .ql{font-size:12px;font-weight:bold;color:var(--ink);line-height:1.25;text-align:center}
+html[data-theme="dark"] .qa-tile{background:#16241b;border-color:#26392c}
+html[data-theme="dark"] .qa-tile .qi{background:#1d3325;color:#a9cdb6}
+html[data-theme="dark"] .qa-tile .ql{color:#e6efe8}
+.fold{background:#fff;border:1px solid var(--line);border-radius:18px;margin:10px 0;box-shadow:var(--sh-card);overflow:hidden}
+html[data-theme="dark"] .fold{background:#16241b;border-color:#26392c}
+.fold-head{width:100%;background:none;border:none;font-family:inherit;display:flex;align-items:center;gap:9px;padding:14px 16px;cursor:pointer;text-align:right;color:var(--ink)}
+html[data-theme="dark"] .fold-head{color:#e6efe8}
+.fold-head .fi{color:var(--green2);display:flex;flex:none}
+html[data-theme="dark"] .fold-head .fi{color:#a9cdb6}
+.fold-head .ft{flex:1;font-size:16.5px;font-weight:900}
+.fold-head .fc{flex:none;color:var(--muted);transition:transform .2s;display:flex}
+.fold.open .fold-head .fc{transform:rotate(180deg)}
+.fold-body{display:none;padding:0 12px 12px}
+.fold.open .fold-body{display:block}
+.fold-body>.card,.fold-body>.scard,.fold-body>.recipe{margin:8px 0}
+.fold-body>.card:first-child,.fold-body>.scard:first-child,.fold-body>.recipe:first-child{margin-top:0}
+.dash-taps{margin-top:10px;padding:14px 14px 12px}
+.dash-taps h3{margin-bottom:2px}
+</style>
+<script>
+/* ===== لوحة التحكم المدمجة: غلاف أخير على renderHome ===== */
+function dashOpenFold(id){
+  var f=document.getElementById(id); if(!f) return;
+  f.classList.add('open');
+  setTimeout(function(){ f.scrollIntoView({behavior:'smooth',block:'start'}); },60);
+}
+function dashGoBodyCalc(){
+  showPage('measure');
+  setTimeout(function(){
+    var cards=document.querySelectorAll('#page-measure .card');
+    for(var i=0;i<cards.length;i++){
+      if(cards[i].textContent.indexOf('حاسبة جسمي')>=0){ cards[i].scrollIntoView({behavior:'smooth',block:'start'}); return; }
+    }
+    window.scrollTo(0,document.body.scrollHeight);
+  },120);
+}
+function dashifyHome(){
+  var el=$('page-home'); if(!el || el.querySelector('.dash')) return;
+  var hr=new Date().getHours();
+  var greet=(hr>=4&&hr<12)?'صباح الخير يا بطل':(hr>=12&&hr<18)?'نهارك سعيد يا بطل':'مساء الخير يا بطل';
+  if(typeof refreshStages==='function') refreshStages();
+  var wk=programmeWeek(), latest=latestMeasurement(), st=streak();
+  var startB=state.profile?+state.profile.startBelly:(latest?+latest.belly:0);
+  var tgt=null;
+  if(latest&&latest.belly){ for(var si=0;si<STAGES.length;si++){ if(+latest.belly>STAGES[si]){ tgt=STAGES[si]; break; } } }
+  var finalB=(typeof stageFinal==='function'&&stageFinal())?stageFinal():(STAGES.length?STAGES[STAGES.length-1]:0);
+  var jpct=(latest&&latest.belly&&startB>finalB)?Math.max(0,Math.min(100,Math.round((startB-(+latest.belly))/(startB-finalB)*100))):(latest&&latest.belly?100:0);
+
+  /* ١) شريط اللوحة المضغوط — بديل الـhero الطويل، بنفس أرقامه */
+  var dash=document.createElement('div'); dash.className='dash';
+  dash.innerHTML='<div class="dash-top"><img src="./assets/captain.webp" alt="كابتن نصوح">'
+    +'<div class="dash-greet">'+greet+'</div>'
+    +(st>0?'<span class="dash-streak">'+ic('flame',15)+' '+fmt(st)+' يوم التزام</span>':'')
+    +'</div>'
+    +'<div class="dash-stats">'
+    +'<div class="dash-stat"><span class="v">'+(latest&&latest.belly?fmt(latest.belly)+' <small>سم</small>':'—')+'</span><span class="k">بطني دلوقتي</span></div>'
+    +'<div class="dash-stat"><span class="v">'+(tgt?fmt(tgt)+' <small>سم</small>':'حفاظ')+'</span><span class="k">'+(tgt?esc(STAGE_NAMES[tgt]):'منطقة الحفاظ')+'</span></div>'
+    +'<div class="dash-stat"><span class="v">'+(wk<=12?fmt(wk)+' <small>من ١٢</small>':'حفاظ')+'</span><span class="k">أسبوع البرنامج</span></div>'
+    +'</div>'
+    +(latest&&latest.belly?'<div class="dash-bar"><i style="width:'+jpct+'%"></i></div><div class="dash-note">قطعت '+fmt(jpct)+'٪ من طريقك لهدفك — خطوة ثابتة كل يوم.</div>':'');
+  el.insertBefore(dash, el.firstChild);
+  var hero=el.querySelector('.hero2'); if(hero) hero.remove();
+
+  /* ٢) شبكة الوصول السريع — كل خدمة ببلاطة لمسية في أول شاشة */
+  var tiles=[
+    ['ruler','قياساتي',"showPage('measure')"],
+    ['book','البرنامج',"showPage('programme')"],
+    ['walk','مؤقّت المشي','openWalkTimer()'],
+    ['run','الجري','openProgRun()'],
+    ['dumbbell','الجيم','openProgGym()'],
+    ['leaf','المرونة','openProgMob()'],
+    ['play','فيديو',"showPage('videos')"],
+    ['clipboard','مراجعتي',"showPage('review')"],
+    ['stethoscope','الدكتور',"showPage('doctor')"],
+    ['layers','المكتبة',"showPage('library')"],
+    ['gauge','حاسبة الجسم','dashGoBodyCalc()'],
+    ['clock','الصيام المتقطع',"dashOpenFold('fold-fastfood')"],
+    ['plate','سجل الأكل',"dashOpenFold('fold-fastfood')"],
+    ['save','النسخة الاحتياطية',"dashOpenFold('fold-settings')"]
+  ];
+  var qa=document.createElement('div');
+  qa.innerHTML='<div class="qa-title">خدماتي — دوس على طول</div><div class="qa-grid">'
+    +tiles.map(function(t){
+        return '<button type="button" class="qa-tile" onclick="'+t[2]+'"><span class="qi">'+ic(t[0],22)+'</span><span class="ql">'+t[1]+'</span></button>';
+      }).join('')
+    +'</div>';
+  dash.insertAdjacentElement('afterend', qa);
+
+  /* ٣) تصنيف البطاقات القائمة: نقرات اليوم ظاهرة، والباقي مطوي */
+  function headText(node){ var h=node.querySelector('h3,h2'); return h?h.textContent:''; }
+  var groups={
+    'fold-today':   {icon:'target',   title:'خطة اليوم وواجباتي',            nodes:[]},
+    'fold-week':    {icon:'award',    title:'أسبوعي وشاراتي ومساري',   nodes:[]},
+    'fold-timers':  {icon:'dumbbell', title:'المؤقتات والتمرين والمكتبة',    nodes:[]},
+    'fold-fastfood':{icon:'clock',    title:'الصيام المتقطع وسجل الأكل',     nodes:[]},
+    'fold-settings':{icon:'save',     title:'النسخة الاحتياطية وإعداداتي', nodes:[]}
+  };
+  var kids=Array.prototype.slice.call(el.children);
+  kids.forEach(function(node){
+    if(node===dash || node===qa) return;
+    var cls=node.className.toString(), head=headText(node), txt=node.textContent;
+    if(cls.indexOf('todayPlanCard')>=0 || cls.indexOf('recipe')>=0 || head.indexOf('واجبات النهاردة')>=0){ groups['fold-today'].nodes.push(node); }
+    else if(head.indexOf('مهمة الأسبوع')>=0 || head.indexOf('أختامي وشاراتي')>=0 || head.indexOf('مسار رحلتك')>=0){ groups['fold-week'].nodes.push(node); }
+    else if(cls.indexOf('scard')>=0 || node.id==='libEntryCard'){ groups['fold-timers'].nodes.push(node); }
+    else if(head.indexOf('الصيام المتقطع')>=0 || head.indexOf('سجل سعراتي')>=0){ groups['fold-fastfood'].nodes.push(node); }
+    else if(head.indexOf('وضع البرنامج')>=0 || head.indexOf('نسختي الاحتياطية')>=0 || (!head && txt.indexOf('تحديث التطبيق')>=0)){ groups['fold-settings'].nodes.push(node); }
+    else if(cls.indexOf('cta')>=0 && txt.indexOf('فيديوهات تعليمية')>=0){ node.remove(); /* بلاطة فيديو بديله */ }
+    else if(node.querySelector('.taps')){ node.classList.add('dash-taps'); node.setAttribute('data-dash-keep','taps'); }
+    /* ما عدا ذلك (تنبيه النسخة الاحتياطية، سطر الخصوصية) يبقى ظاهرًا كما هو */
+  });
+
+  /* ٤) ترتيب الصفحة: اللوحة ← البلاطات ← نقرات اليوم ← الأقسام المطوية ← الباقي */
+  var order=['fold-today','fold-week','fold-timers','fold-fastfood','fold-settings'];
+  var anchor=qa;
+  var taps=el.querySelector('[data-dash-keep="taps"]');
+  if(taps){ anchor.insertAdjacentElement('afterend', taps); anchor=taps; }
+  order.forEach(function(id){
+    var g=groups[id]; if(!g.nodes.length) return;
+    var fold=document.createElement('section'); fold.className='fold'; fold.id=id;
+    fold.innerHTML='<button type="button" class="fold-head" aria-expanded="false">'
+      +'<span class="fi">'+ic(g.icon,21)+'</span><span class="ft">'+g.title+'</span>'
+      +'<span class="fc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>'
+      +'<div class="fold-body"></div>';
+    var body=fold.querySelector('.fold-body');
+    g.nodes.forEach(function(n){ body.appendChild(n); });
+    fold.querySelector('.fold-head').addEventListener('click',function(){
+      var open=fold.classList.toggle('open');
+      this.setAttribute('aria-expanded', open?'true':'false');
+    });
+    anchor.insertAdjacentElement('afterend', fold);
+    anchor=fold;
+  });
+}
+var _rhDash=renderHome;
+renderHome=function(){
+  _rhDash();
+  if(!state.profile) return;
+  try{ dashifyHome(); }catch(e){ /* عند أي خطأ تبقى الرئيسية الأصلية كما هي */ }
+};
+if(typeof currentPage!=='undefined' && currentPage==='home' && state.profile) renderHome();
 </script>
 
 </body>
