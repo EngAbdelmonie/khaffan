@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /khaffan/$
+Allow: /khaffan/privacy.html
+Allow: /khaffan/terms.html
+Allow: /khaffan/refund.html
 Disallow: /khaffan/app/
 Sitemap: https://engabdelmonie.github.io/khaffan/sitemap.xml

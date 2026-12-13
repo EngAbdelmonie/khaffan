@@ -7,6 +7,9 @@
 <title>خفّان — برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا</title>
 <meta name="description" content="خفّان — برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا: تغذية متوازنة، حركة، نوم، عادات وقياسات — تطبيق يعمل على هاتفك وبياناتك على جهازك فقط.">
 <link rel="canonical" href="https://engabdelmonie.github.io/khaffan/">
+<link rel="icon" type="image/png" sizes="192x192" href="./app/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./app/icons/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./app/icons/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="خفّان">
 <meta property="og:locale" content="ar_EG">
@@ -14,10 +17,83 @@
 <meta property="og:description" content="خفّان — برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا: تغذية متوازنة، حركة، نوم، عادات وقياسات — تطبيق يعمل على هاتفك وبياناتك على جهازك فقط.">
 <meta property="og:url" content="https://engabdelmonie.github.io/khaffan/">
 <meta property="og:image" content="https://engabdelmonie.github.io/khaffan/app/icons/icon-512.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="أيقونة خفّان — شخصية كابتن نصوح">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="خفّان — برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا">
 <meta name="twitter:description" content="خفّان — برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا: تغذية متوازنة، حركة، نوم، عادات وقياسات — تطبيق يعمل على هاتفك وبياناتك على جهازك فقط.">
 <meta name="twitter:image" content="https://engabdelmonie.github.io/khaffan/app/icons/icon-512.png">
+<meta name="twitter:image:alt" content="أيقونة خفّان — شخصية كابتن نصوح">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://engabdelmonie.github.io/khaffan/#organization",
+   "name": "خفّان",
+   "url": "https://engabdelmonie.github.io/khaffan/",
+   "logo": "https://engabdelmonie.github.io/khaffan/app/icons/icon-512.png",
+   "parentOrganization": {
+    "@type": "Organization",
+    "name": "إدارلي Idarly",
+    "url": "https://idarly.com/"
+   },
+   "founder": {
+    "@type": "Person",
+    "name": "المهندس عبدالمنعم درويش"
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://engabdelmonie.github.io/khaffan/#website",
+   "name": "خفّان",
+   "url": "https://engabdelmonie.github.io/khaffan/",
+   "inLanguage": "ar",
+   "publisher": {
+    "@id": "https://engabdelmonie.github.io/khaffan/#organization"
+   }
+  },
+  {
+   "@type": "Product",
+   "@id": "https://engabdelmonie.github.io/khaffan/#product",
+   "name": "خفّان — برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا",
+   "description": "برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا: تغذية متوازنة، حركة، نوم، عادات وقياسات — تطبيق يعمل على هاتفك وبياناتك على جهازك فقط. دفعة واحدة بلا اشتراك.",
+   "image": "https://engabdelmonie.github.io/khaffan/app/icons/icon-512.png",
+   "brand": {
+    "@id": "https://engabdelmonie.github.io/khaffan/#organization"
+   },
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "سعر الإطلاق التجريبي — مصر",
+     "price": "299",
+     "priceCurrency": "EGP",
+     "availability": "https://schema.org/InStock",
+     "url": "https://engabdelmonie.github.io/khaffan/#price"
+    },
+    {
+     "@type": "Offer",
+     "name": "سعر الإطلاق التجريبي — الخليج",
+     "price": "99",
+     "priceCurrency": "SAR",
+     "availability": "https://schema.org/InStock",
+     "url": "https://engabdelmonie.github.io/khaffan/#price"
+    },
+    {
+     "@type": "Offer",
+     "name": "سعر الإطلاق التجريبي — عالمي",
+     "price": "19",
+     "priceCurrency": "USD",
+     "availability": "https://schema.org/InStock",
+     "url": "https://engabdelmonie.github.io/khaffan/#price"
+    }
+   ]
+  }
+ ]
+}
+</script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -203,12 +279,19 @@ h2.stitle{font-size:33px}
 footer{padding:34px 16px;font-size:16.5px}
 }
 @media(min-width:1700px){.wrap{max-width:1440px}}
+.skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:20;background:#fff;color:var(--plum-deep);padding:10px 18px;border-radius:12px;font-weight:800;text-decoration:none;transition:top .15s}
+.skip:focus{top:12px}
+.allprices{color:var(--body);font-size:16.5px;margin:14px auto 0;max-width:480px}
+footer nav{margin-top:10px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+footer nav a{color:#F6D9AE;text-decoration:underline}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى الرئيسي</a>
 <header><div class="wrap"><div class="logo">خفّان <span>✦</span></div>
 <nav><a href="#features">المزايا</a><a href="#inside">ما بداخل التطبيق</a><a href="#freetool">أداة مجانية</a><a href="#price">السعر</a><a href="#faq">أسئلة شائعة</a></nav></div></header>
 
+<main id="main">
 <div class="hero"><div class="wrap">
 <div class="tag">برنامج متكامل · ١٢ أسبوعًا · تطبيق على هاتفك</div>
 <h1><span class="brand">خفّان</span><br>برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا</h1>
@@ -309,7 +392,7 @@ footer{padding:34px 16px;font-size:16.5px}
 </div>
 <div class="toolcta" id="toolCta">
 <p>عجبتك الفكرة؟ ده مجرد لمحة — البرنامج الكامل فيه منهج ١٢ أسبوعًا وقياسات ومراجعات ومهارة كل أسبوع.</p>
-<a class="cta" id="toolWa" href="#" target="_blank" rel="noopener">كلّمنا واتساب واعرف التفاصيل</a>
+<a class="cta" id="toolWa" href="https://wa.me/201156307605?text=%D8%A3%D9%87%D9%84%D9%8B%D8%A7%D8%8C%20%D8%AC%D8%B1%D9%91%D8%A8%D8%AA%20%D8%A7%D9%84%D8%A3%D8%AF%D8%A7%D8%A9%20%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9%20%D9%81%D9%8A%20%D8%B5%D9%81%D8%AD%D8%A9%20%D8%AE%D9%81%D9%91%D8%A7%D9%86%20%28%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9%20%D9%85%D8%A4%D8%B4%D8%B1%20%D8%A7%D9%84%D9%83%D8%AA%D9%84%D8%A9%20%D9%88%D9%85%D8%B1%D9%83%D9%91%D8%A8%20%D8%A7%D9%84%D8%B7%D8%A8%D9%82%29%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A7%D9%84%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC%20%D9%88%D8%AE%D8%B7%D9%88%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83." target="_blank" rel="noopener">كلّمنا واتساب واعرف التفاصيل</a>
 </div>
 </div>
 </div></section>
@@ -324,9 +407,10 @@ footer{padding:34px 16px;font-size:16.5px}
 <button type="button" data-mkt="global" onclick="setMarket('global')">🌍 بلد آخر</button>
 </div>
 <div><span class="launch">سعر الإطلاق التجريبي — لفترة محدودة</span></div>
-<div class="price"><span id="priceNow">—</span> <small id="priceCur"></small></div>
-<div class="was" id="priceWas"></div>
-<noscript><div style="margin-top:10px;color:#4A3A30;font-size:16.5px">أسعار الإطلاق التجريبي — مصر: ٢٩٩ جنيه (السعر الكامل: ٥٩٩ جنيه) · الخليج: ٩٩ ريال (السعر الكامل: ١٤٩ ريال) · عالمي: $19 (السعر الكامل: $39). للطلب عبر واتساب: <a href="https://wa.me/201156307605">اضغط هنا</a></div></noscript>
+<div class="price"><span id="priceNow">٢٩٩</span> <small id="priceCur">جنيه</small></div>
+<div class="was" id="priceWas">السعر الكامل: ٥٩٩ جنيه</div>
+<p class="allprices">أسعار الإطلاق التجريبي في الأسواق الثلاثة — مصر: <b>٢٩٩ جنيه</b> (السعر الكامل: ٥٩٩ جنيه) · الخليج: <b>٩٩ ريال</b> (السعر الكامل: ١٤٩ ريال) · عالمي: <b>$19</b> (السعر الكامل: $39). دفعة واحدة، بلا اشتراك.</p>
+<noscript><div style="margin-top:10px;color:#4A3A30;font-size:16.5px">أسعار الإطلاق التجريبي — مصر: ٢٩٩ جنيه (السعر الكامل: ٥٩٩ جنيه) · الخليج: ٩٩ ريال (السعر الكامل: ١٤٩ ريال) · عالمي: $19 (السعر الكامل: $39). للطلب عبر واتساب: <a href="https://wa.me/201156307605">اطلب خفّان عبر واتساب</a></div></noscript>
 <ul>
 <li>البرنامج الكامل ١٢ أسبوعًا + مرحلة الحفاظ</li>
 <li>كل صفحات التطبيق والدليل والفيديوهات</li>
@@ -334,7 +418,7 @@ footer{padding:34px 16px;font-size:16.5px}
 <li>بياناتك على جهازك فقط — خصوصية كاملة</li>
 <li>تحديثات النسخة الحالية مشمولة</li>
 </ul>
-<a class="cta" id="waBtn" href="#" target="_blank" rel="noopener">اطلب عبر واتساب الآن</a>
+<a class="cta" id="waBtn" href="https://wa.me/201156307605?text=%D8%A3%D9%87%D9%84%D9%8B%D8%A7%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B4%D8%B1%D8%A7%D8%A1%20%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC%20%D8%AE%D9%81%D9%91%D8%A7%D9%86%20%28%D8%A7%D9%84%D8%B3%D9%88%D9%82%3A%20%D9%85%D8%B5%D8%B1%20%E2%80%94%20%D8%B3%D8%B9%D8%B1%20%D8%A7%D9%84%D8%A5%D8%B7%D9%84%D8%A7%D9%82%3A%20%D9%A2%D9%A9%D9%A9%20%D8%AC%D9%86%D9%8A%D9%87%20%D8%A8%D8%AF%D9%84%20%D9%A5%D9%A9%D9%A9%29.%20%D9%85%D8%A7%20%D8%AE%D8%B7%D9%88%D8%A7%D8%AA%20%D8%A7%D9%84%D8%AF%D9%81%D8%B9%20%D9%88%D8%A7%D9%84%D8%AA%D9%81%D8%B9%D9%8A%D9%84%D8%9F" target="_blank" rel="noopener">اطلب عبر واتساب الآن</a>
 <div class="micro" style="color:var(--muted);font-size:14.5px;margin-top:10px">الدفع والتسليم يتمّان يدويًا عبر محادثة واتساب — بسيط وآمن.</div>
 </div>
 <div class="disc"><b>إخلاء مسؤولية:</b> خفّان برنامج عافية عامة تعليمي لإدارة الوزن ونمط الحياة الصحي — ليس جهازًا طبيًا ولا بديلًا عن طبيبك المعالج، ولا يشخّص ولا يصف علاجًا. النتائج تختلف من شخص لآخر حسب الالتزام والحالة الصحية، ولا نعد بنتائج رقمية محددة. استشر طبيبك قبل بدء أي برنامج غذائي أو رياضي، خاصة مع أي حالة صحية أو أدوية.</div>
@@ -352,7 +436,8 @@ footer{padding:34px 16px;font-size:16.5px}
 <details><summary>هل السعر شهري؟</summary><p>لا. دفعة واحدة مقابل البرنامج الكامل — بلا اشتراك وبلا تجديد تلقائي.</p></details>
 </div></section>
 
-<footer><b>خفّان</b> — برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا<br>عافية عامة تعليمية — ليست بديلًا عن الاستشارة الطبية.<br>طرق الدفع: PayPal — تحويل بنكي — إنستاباي — فودافون كاش، وبيانات الدفع تصلك بعد تأكيد طلبك.<br>أحد مشاريع إدارلي Idarly، يملكها ويديرها المهندس عبدالمنعم درويش.</footer>
+</main>
+<footer><b>خفّان</b> — برنامج عافية وإدارة وزن متكامل في ١٢ أسبوعًا<br>عافية عامة تعليمية — ليست بديلًا عن الاستشارة الطبية.<br>طرق الدفع: PayPal — تحويل بنكي — إنستاباي — فودافون كاش، وبيانات الدفع تصلك بعد تأكيد طلبك.<br>أحد مشاريع إدارلي Idarly، يملكها ويديرها المهندس عبدالمنعم درويش.<nav aria-label="الصفحات القانونية"><a href="./privacy.html">سياسة خصوصية خفّان</a><a href="./terms.html">شروط استخدام خفّان</a><a href="./refund.html">سياسة استرداد خفّان</a></nav></footer>
 
 <script>
 var MARKETS={
