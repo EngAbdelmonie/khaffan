@@ -259,7 +259,7 @@ html[data-theme="dark"] .dot.y{box-shadow:0 0 0 3px #4a3a10}
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-var APP_VERSION='1.9.0';
+var APP_VERSION='2.0.0';
 var ICONS={
 'home':'<path d="M3 10.8 12 3l9 7.8"/><path d="M5.5 9.8V20a1.5 1.5 0 0 0 1.5 1.5h3.5v-6h3v6H17a1.5 1.5 0 0 0 1.5-1.5V9.8"/>',
 'ruler':'<path d="M3.5 16.5 16.5 3.5a1.8 1.8 0 0 1 2.5 0l1.5 1.5a1.8 1.8 0 0 1 0 2.5L7.5 20.5a1.8 1.8 0 0 1-2.5 0L3.5 19a1.8 1.8 0 0 1 0-2.5z"/><path d="m8 16 1.8 1.8M11 13l1.8 1.8M14 10l1.8 1.8"/>',
@@ -5543,5 +5543,554 @@ function wmSanitize(data){
 })();
 </script>
 <!-- SWAPS-END -->
+
+<!-- CH90-START قسم «تحدي ٩٠ يوم» (staging محلي — اعتماد مالك 2026-12-14، بلا نشر حي)
+     توثيق يومي خطوات وأكل بنظام الطبق وتمرين ونوم وماء، ٣ مراحل × ٣٠،
+     يوما استراحة كل مرحلة بلا تصفير، شارات على التوثيق لا على النتيجة.
+     خطوط حمراء: بلا وعود، بلا أهداف رقمية مفروضة، بلا مقارنة بأي شخص. -->
+<section class="page" id="page-challenge90" aria-label="تحدي ٩٠ يوم"></section>
+<style id="challenge90-section-css">
+#page-challenge90.on{display:block}
+.c90-hero{padding:18px;border-radius:22px;background:linear-gradient(150deg,#0E5A5A,#12807A 55%,#B3541E);color:#FFF6EC;box-shadow:0 14px 28px -14px rgba(14,90,90,.55);margin-bottom:12px}
+.c90-hero h2{font-size:22px;font-weight:900;margin:0 0 6px}
+.c90-hero p{font-size:14px;line-height:1.9;opacity:.95;margin:0}
+.c90-hero .c90-big{font-size:34px;font-weight:900;line-height:1.3;margin-top:10px}
+.c90-bar{height:12px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden;margin-top:8px}
+.c90-bar i{display:block;height:100%;background:#FFD166;border-radius:99px}
+.c90-warn{background:#FFF3D6;border:2px solid #E8C87A;border-radius:16px;padding:13px 15px;font-size:14.5px;line-height:1.95;color:#5A4310;margin-bottom:14px}
+.c90-warn b{color:#8A5A00}
+.c90-card{background:#FFFDF9;border-radius:18px;padding:15px;box-shadow:0 3px 12px rgba(61,44,78,.07);margin-bottom:12px}
+.c90-card h3{font-size:17px;font-weight:900;margin:0 0 10px;color:var(--ink)}
+.c90-sub{font-size:13px;color:#8A7A8F;line-height:1.85;margin-top:8px;overflow-wrap:anywhere}
+.c90-phases{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.c90-phase{border-radius:14px;padding:10px 6px;text-align:center;font-size:13px;background:#FAF2E9;color:#46334D;line-height:1.7}
+.c90-phase b{display:block;font-size:15px}
+.c90-phase.on{background:#0E5A5A;color:#fff}
+.c90-map{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.c90-d{aspect-ratio:1;border-radius:8px;background:#F3E7D3;display:flex;align-items:center;justify-content:center;font-size:11px;color:#8A7355}
+.c90-d.done{background:#12807A;color:#fff;font-weight:700}
+.c90-d.rest{background:#E8C87A;color:#5A4310;font-weight:700}
+.c90-d.today{background:#C7512F;color:#fff;font-weight:900;outline:2px solid #FFD166}
+.c90-legend{font-size:12.5px;color:#8A7A8F;line-height:1.9;margin-top:9px}
+.c90-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c90-fields label{font-size:13.5px;font-weight:800;color:#46334D;display:block;line-height:1.7}
+.c90-fields input,.c90-fields select{width:100%;box-sizing:border-box;padding:11px 12px;border:2px solid #EBDCCB;border-radius:12px;font-size:15px;font-family:inherit;background:#FFFDF9;color:var(--ink);margin-top:4px}
+.c90-meals{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 2px}
+.c90-meal{border:2px solid #EBDCCB;background:#FFFDF9;color:#4A3260;font-family:inherit;font-size:14px;font-weight:800;padding:9px 16px;border-radius:99px;cursor:pointer}
+.c90-meal.on{background:#12807A;border-color:#12807A;color:#fff}
+.c90-water{display:flex;align-items:center;gap:10px;margin-top:4px}
+.c90-water button{width:44px;height:44px;border-radius:14px;border:2px solid #EBDCCB;background:#FAF2E9;color:#46334D;font-size:20px;font-weight:900;cursor:pointer;font-family:inherit}
+.c90-water b{font-size:17px;color:var(--ink);min-width:74px;text-align:center}
+.c90-btn{border:none;cursor:pointer;font-family:inherit;font-size:15px;font-weight:900;padding:13px 16px;border-radius:14px;background:#C7512F;color:#fff;width:100%;margin-top:12px}
+.c90-btn.teal{background:#0E5A5A}
+.c90-btn.soft{background:#FAF2E9;color:#46334D;border:2px solid #EBDCCB;font-size:14px;padding:11px 14px}
+.c90-btn:disabled{opacity:.5;cursor:default}
+.c90-badges{display:flex;gap:8px;flex-wrap:wrap}
+.c90-badge{background:#FFF3D6;border:2px solid #E8C87A;border-radius:14px;padding:8px 12px;font-size:13.5px;font-weight:800;color:#5A4310}
+.c90-badge.off{opacity:.45;background:#FAF2E9;border-color:#EBDCCB;color:#8A7A8F}
+.c90-report{font-size:14.5px;line-height:2;color:#46334D}
+.c90-report b{color:var(--ink)}
+.c90-links{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.c90-links button{border:2px solid #CFE3E0;background:#EEF6F5;color:#0E5A5A;font-family:inherit;font-size:13.5px;font-weight:900;border-radius:12px;padding:11px 4px;cursor:pointer}
+.c90-disc{background:#37254A;color:#FFF6EC;border-radius:18px;padding:15px 17px;font-size:13.5px;line-height:1.95;margin-top:16px}
+.c90-disc b{color:#F2B25C}
+.c90-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:none;cursor:pointer;font-family:inherit;margin:0 0 10px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#0E5A5A,#12807A 60%,#B3541E);color:#FFF6EC;box-shadow:0 12px 24px -14px rgba(14,90,90,.65)}
+.c90-entry .ne-ic{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.c90-entry b{font-size:16.5px;font-weight:900;display:block}
+.c90-entry small{font-size:12.5px;opacity:.92;line-height:1.6;display:block}
+html[data-theme="dark"] .c90-warn{background:#3A2E14;border-color:#6B5518;color:#F0DCA8}
+html[data-theme="dark"] .c90-warn b{color:#F2B25C}
+html[data-theme="dark"] .c90-card{background:#2A211A}
+html[data-theme="dark"] .c90-phase{background:#3A2C1E;color:#E8DCCB}
+html[data-theme="dark"] .c90-phase.on{background:#0E5A5A;color:#fff}
+html[data-theme="dark"] .c90-d{background:#3A2C1E;color:#B9A8C9}
+html[data-theme="dark"] .c90-d.done{background:#12807A;color:#fff}
+html[data-theme="dark"] .c90-d.rest{background:#6B5518;color:#F0DCA8}
+html[data-theme="dark"] .c90-d.today{background:#C7512F;color:#fff}
+html[data-theme="dark"] .c90-fields input,html[data-theme="dark"] .c90-fields select,html[data-theme="dark"] .c90-meal{background:#2A211A;border-color:#3E322A;color:#F3E7D8}
+html[data-theme="dark"] .c90-meal.on{background:#12807A;border-color:#12807A;color:#fff}
+html[data-theme="dark"] .c90-fields label,html[data-theme="dark"] .c90-report{color:#E8DCCB}
+html[data-theme="dark"] .c90-water button,html[data-theme="dark"] .c90-btn.soft{background:#3A2C1E;color:#E8DCCB;border-color:#3E322A}
+html[data-theme="dark"] .c90-badge{background:#453A20;border-color:#6B5518;color:#EFC26B}
+html[data-theme="dark"] .c90-badge.off{background:#3A2C1E;border-color:#3E322A;color:#B9A8C9}
+html[data-theme="dark"] .c90-links button{background:#1D2C3D;border-color:#33506E;color:#C9DCEF}
+html[data-theme="dark"] .c90-sub,html[data-theme="dark"] .c90-legend{color:#B9A8C9}
+@media (min-width:1024px){
+  #page-challenge90.on{display:block}
+  .c90-hero{padding:26px 30px}.c90-hero h2{font-size:28px}
+  .c90-fields{grid-template-columns:repeat(3,1fr)}
+  .c90-map{gap:7px}.c90-d{font-size:13px}
+}
+</style>
+<script id="challenge90-section-js">
+/* ===== تحدي ٩٠ يوم: توثيق عادات يومي على الجهاز فقط ===== */
+var C90_KEY='bp_challenge90_v1';
+var C90_DISC='ده كلام تعليمي عام عن توثيق عاداتك اليومية، مش تشخيص ولا علاج، ومش بديل عن متابعة طبية. أهدافك هنا انت اللي بتختارها، ولو عندك حالة صحية أو بتاخد دوا، القرار دايمًا لطبيبك المعالج.';
+var C90_PHASES=[['التأسيس','أيام ١–٣٠'],['الثبات','أيام ٣١–٦٠'],['الأسلوب','أيام ٦١–٩٠']];
+var C90_EX_TYPES=['مشي','تمرين بيت','جيم','مرونة واستشفاء','نشاط تاني'];
+function c90Esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function c90Icon(sz){ return '<svg width="'+(sz||24)+'" height="'+(sz||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>'; }
+function c90ParseDate(k){ var p=String(k||'').split('-'); if(p.length!==3) return null;
+  var d=new Date(+p[0],+p[1]-1,+p[2]); return isNaN(d.getTime())?null:d; }
+function c90KeyOf(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function c90AddDays(k,n){ var d=c90ParseDate(k); if(!d) return k; d.setDate(d.getDate()+n); return c90KeyOf(d); }
+function c90DiffDays(a,b){ var da=c90ParseDate(a),db=c90ParseDate(b); if(!da||!db) return 0;
+  return Math.round((db-da)/86400000); }
+function c90Num(v,min,max){ if(v==null||v==='') return null;
+  var n=parseFloat(String(v).replace(',','.'));
+  if(isNaN(n)||n<min||n>max) return null; return n; }
+function c90SanitizeDay(e){
+  if(!e||typeof e!=='object') return null;
+  var meals=(e.meals&&typeof e.meals==='object')?e.meals:{};
+  var out={steps:c90Num(e.steps,0,100000),
+    meals:{b:!!meals.b,l:!!meals.l,d:!!meals.d},
+    exMin:c90Num(e.exMin,0,600),
+    exType:(C90_EX_TYPES.indexOf(e.exType)>=0)?e.exType:'',
+    sleep:c90Num(e.sleep,0,24),
+    water:c90Num(e.water,0,30),
+    rest:!!e.rest,
+    note:String(e.note||'').slice(0,120)};
+  if(out.steps!=null) out.steps=Math.round(out.steps);
+  if(out.exMin!=null) out.exMin=Math.round(out.exMin);
+  if(out.water!=null) out.water=Math.round(out.water);
+  if(out.sleep!=null) out.sleep=Math.round(out.sleep*2)/2;
+  var filled=out.rest||out.steps!=null||out.exMin!=null||out.sleep!=null||out.water!=null
+    ||out.meals.b||out.meals.l||out.meals.d||out.note;
+  return filled?out:null;
+}
+function c90Sanitize(data){
+  if(!data||typeof data!=='object') return null;
+  var start=(typeof data.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.start)&&c90ParseDate(data.start))?data.start:null;
+  var g=(data.goals&&typeof data.goals==='object')?data.goals:{};
+  var goals={steps:c90Num(g.steps,0,100000),water:c90Num(g.water,0,30),
+    sleep:c90Num(g.sleep,0,24),exMin:c90Num(g.exMin,0,600)};
+  if(goals.steps!=null) goals.steps=Math.round(goals.steps);
+  if(goals.water!=null) goals.water=Math.round(goals.water);
+  if(goals.exMin!=null) goals.exMin=Math.round(goals.exMin);
+  var days={},src=(data.days&&typeof data.days==='object')?data.days:{},count=0;
+  Object.keys(src).sort().forEach(function(k){
+    if(count>=400) return;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!c90ParseDate(k)) return;
+    var day=c90SanitizeDay(src[k]); if(day){ days[k]=day; count++; }
+  });
+  if(!start&&!count) return null;
+  return {start:start,goals:goals,days:days};
+}
+function c90Load(){ try{ var v=c90Sanitize(JSON.parse(localStorage.getItem(C90_KEY)||'null'));
+    if(v) return v; }catch(e){}
+  return {start:null,goals:{steps:null,water:null,sleep:null,exMin:null},days:{}}; }
+function c90Save(v){ try{ localStorage.setItem(C90_KEY,JSON.stringify(v)); return true; }
+  catch(e){ toast('مساحة تخزين الجهاز ممتلئة — الحفظ ما تمّش'); return false; } }
+function c90DayNum(data,dateKey){ if(!data.start) return 0;
+  return c90DiffDays(data.start,dateKey)+1; }
+function c90PhaseOf(dayNum){ return dayNum<=30?0:(dayNum<=60?1:2); }
+function c90LoggedKeys(data){ return Object.keys(data.days).sort(); }
+function c90RestUsed(data,phase,exceptKey){
+  var n=0;
+  c90LoggedKeys(data).forEach(function(k){
+    if(k===exceptKey) return;
+    var dn=c90DayNum(data,k);
+    if(dn>=1&&dn<=90&&c90PhaseOf(dn)===phase&&data.days[k].rest) n++;
+  });
+  return n;
+}
+function c90Totals(data){
+  var t={logged:0,steps:0,meals:0,exDays:0,exMin:0};
+  c90LoggedKeys(data).forEach(function(k){ var e=data.days[k]; t.logged++;
+    if(e.steps!=null) t.steps+=e.steps;
+    t.meals+=(e.meals.b?1:0)+(e.meals.l?1:0)+(e.meals.d?1:0);
+    if(e.exMin!=null&&e.exMin>0){ t.exDays++; t.exMin+=e.exMin; }
+  });
+  return t;
+}
+function c90WeekReport(data){
+  var tk=todayKey(), rows=[];
+  for(var i=6;i>=0;i--){ var k=c90AddDays(tk,-i); rows.push({k:k,e:data.days[k]||null}); }
+  var logged=rows.filter(function(r){ return !!r.e; });
+  function avg(field){ var vals=logged.filter(function(r){ return r.e[field]!=null; })
+      .map(function(r){ return r.e[field]; });
+    if(!vals.length) return null;
+    return vals.reduce(function(a,b){ return a+b; },0)/vals.length; }
+  var meals=0,exDays=0;
+  logged.forEach(function(r){ meals+=(r.e.meals.b?1:0)+(r.e.meals.l?1:0)+(r.e.meals.d?1:0);
+    if(r.e.exMin!=null&&r.e.exMin>0) exDays++; });
+  var habits=[['وجبات بنظام الطبق',meals,21],['أيام تمرين',exDays,7],
+    ['أيام موثقة',logged.length,7]];
+  var strong=habits.slice().sort(function(a,b){ return (b[1]/b[2])-(a[1]/a[2]); })[0];
+  var next='وثّق يومك النهاردة في أقل من دقيقة، حتى لو يوم استراحة.';
+  if(logged.length>=5&&meals<12) next='جرّب وجبة واحدة النهاردة بنظام الطبق لو يناسب حالتك وخطة طبيبك.';
+  else if(logged.length>=5&&exDays<3) next='حركة خفيفة النهاردة على قد طاقتك لو يناسب حالتك، ولو حسّيت بألم أو تعب وقّف وارتاح.';
+  else if(logged.length>=7) next='أسبوع موثق كامل — كمل على نفس الهدوء، وخطوتك الجاية تثبيت نفس الإيقاع.';
+  return {logged:logged.length,stepsAvg:avg('steps'),sleepAvg:avg('sleep'),
+    waterAvg:avg('water'),meals:meals,exDays:exDays,strong:strong,next:next};
+}
+function c90Badges(data,dayNum){
+  var t=c90Totals(data);
+  return [
+    ['٧ أيام موثقة',t.logged>=7],
+    ['١٤ يوم موثق',t.logged>=14],
+    ['محطة ٣٠',dayNum>=30],
+    ['محطة ٦٠',dayNum>=60],
+    ['إكمال ٩٠',dayNum>=90&&t.logged>=60],
+    ['٥٠ ألف خطوة موثقة',t.steps>=50000],
+    ['١٠٠ ألف خطوة موثقة',t.steps>=100000],
+    ['٣٠ وجبة بنظام الطبق',t.meals>=30]
+  ];
+}
+function c90GoalsForm(data,prefix){
+  var g=data.goals;
+  function field(id,label,val,step){ return '<label>'+label
+    +'<input id="'+prefix+id+'" type="number" inputmode="decimal" min="0" step="'+step+'" value="'
+    +(val==null?'':val)+'" placeholder="اختياري"></label>'; }
+  return '<div class="c90-fields">'
+    +field('gSteps','هدف خطواتك اليومي',g.steps,'100')
+    +field('gWater','هدف أكواب المية',g.water,'1')
+    +field('gSleep','هدف ساعات النوم',g.sleep,'0.5')
+    +field('gEx','هدف دقائق الحركة',g.exMin,'5')
+    +'</div><div class="c90-sub">الأهداف دي انت اللي بتختارها على قد يومك وطاقتك، وتقدر تغيرها أي وقت. سيب أي خانة فاضية لو مش عايز هدف فيها.</div>';
+}
+function c90ReadGoals(prefix){
+  function val(id,min,max,label){ var el=document.getElementById(prefix+id);
+    var raw=el?el.value.trim():'';
+    if(raw==='') return {v:null};
+    var n=c90Num(raw,min,max);
+    if(n==null) return {err:'راجع رقم '+label+' — شكله مش مظبوط، أو سيبه فاضي'};
+    return {v:n}; }
+  var s=val('gSteps',0,100000,'هدف الخطوات'),w=val('gWater',0,30,'هدف المية'),
+      sl=val('gSleep',0,24,'هدف النوم'),ex=val('gEx',0,600,'هدف الحركة');
+  var bad=[s,w,sl,ex].filter(function(x){ return x.err; })[0];
+  if(bad) return bad;
+  return {goals:{steps:s.v==null?null:Math.round(s.v),water:w.v==null?null:Math.round(w.v),
+    sleep:sl.v,exMin:ex.v==null?null:Math.round(ex.v)}};
+}
+var c90WaterDraft=null;
+function renderChallenge90(){
+  var pg=document.getElementById('page-challenge90'); if(!pg) return;
+  var data=c90Load(), tk=todayKey();
+  var dayNum=c90DayNum(data,tk);
+  var started=!!data.start, finished=started&&dayNum>90;
+  var shownDay=started?Math.min(Math.max(dayNum,1),90):0;
+  var phase=started?c90PhaseOf(shownDay):0;
+  var t=c90Totals(data);
+  var html='';
+  html+='<div class="c90-hero"><h2>تحدي ٩٠ يوم</h2>'
+    +'<p>توثيق يومي هادي لخطواتك وأكلك وحركتك ونومك ومية يومك — ٣ مراحل، وكل يوم بيتحسب بالتوثيق مش بالنتيجة.</p>';
+  if(started&&!finished){
+    html+='<div class="c90-big">يوم '+fmt(shownDay)+' من ٩٠</div>'
+      +'<p>مرحلة '+C90_PHASES[phase][0]+' · وثّقت '+fmt(t.logged)+' يوم لحد دلوقتي</p>'
+      +'<div class="c90-bar"><i style="width:'+Math.round(shownDay/90*100)+'%"></i></div>';
+  }else if(finished){
+    html+='<div class="c90-big">خلصت الـ٩٠ يوم</div>'
+      +'<p>وثّقت '+fmt(t.logged)+' يوم. الاستمرارية نفسها هي الإنجاز، وتقدر تبدأ دورة جديدة وقت ما تحب.</p>'
+      +'<div class="c90-bar"><i style="width:100%"></i></div>';
+  }
+  html+='</div>';
+  html+='<div class="c90-warn"><b>قبل ما تبدأ:</b> ده كلام تعليمي عام، مش تشخيص ولا علاج، والقرار دايمًا لطبيبك المعالج. لو حسّيت بألم أو دوخة أو ضيق نفس أثناء أي حركة، وقّف فورًا وارتاح، وكلم طبيبك لو استمر. ولو الألم في الصدر أو ضيق النفس شديد أو حسّيت إنك هتغمى، اطلب مساعدة طارئة فورًا.</div>';
+  if(!started){
+    html+='<div class="c90-card"><h3>إزاي بيشتغل؟</h3>'
+      +'<div class="c90-phases">'+C90_PHASES.map(function(p,i){
+          return '<div class="c90-phase'+(i===0?' on':'')+'"><b>'+p[0]+'</b>'+p[1]+'</div>'; }).join('')+'</div>'
+      +'<div class="c90-sub">كل يوم توثّق في أقل من دقيقة: خطوات، وجبات بنظام الطبق، حركة، نوم، ومية. '
+      +'ليك يوما استراحة في كل مرحلة من غير ما سلسلتك تتكسر ولا حاجة تتصفر. '
+      +'الشارات على أيام التوثيق والمحطات، مش على أي رقم في جسمك. بياناتك على جهازك بس.</div></div>'
+      +'<div class="c90-card"><h3>أهدافك انت تختارها</h3>'+c90GoalsForm(data,'c90')
+      +'<div class="c90-sub">التحدي توثيق عادات بس، مش تشخيص ولا علاج، وأهدافك انت اللي بتختارها.</div>'
+      +'<button type="button" class="c90-btn" id="c90Start">ابدأ التحدي من النهاردة</button></div>';
+  }else{
+    html+='<div class="c90-card"><h3>المراحل</h3><div class="c90-phases">'
+      +C90_PHASES.map(function(p,i){ return '<div class="c90-phase'+(i===phase&&!finished?' on':'')+'"><b>'+p[0]+'</b>'+p[1]+'</div>'; }).join('')
+      +'</div></div>';
+    var cells='';
+    for(var i=1;i<=90;i++){
+      var k=c90AddDays(data.start,i-1), e=data.days[k];
+      var cls='c90-d'+(k===tk&&!finished?' today':(e?(e.rest?' rest':' done'):''));
+      cells+='<div class="'+cls+'" title="يوم '+i+'">'+fmt(i)+'</div>';
+    }
+    html+='<div class="c90-card"><h3>خريطة الـ٩٠ يوم</h3><div class="c90-map">'+cells+'</div>'
+      +'<div class="c90-legend">أخضر: يوم موثق · دهبي: يوم استراحة · برتقالي: النهاردة. يوم فات من غير توثيق مش بيصفر حاجة — ارجع وثّق اللي بعده على طول.</div></div>';
+    if(!finished){
+      var today=data.days[tk]||null;
+      if(c90WaterDraft==null) c90WaterDraft=(today&&today.water!=null)?today.water:0;
+      var restUsed=c90RestUsed(data,phase,tk);
+      html+='<div class="c90-card"><h3>توثيق النهاردة — يوم '+fmt(shownDay)+'</h3>';
+      if(today&&today.rest){
+        html+='<div class="c90-sub" style="font-size:14.5px">النهاردة مسجل يوم استراحة. الراحة جزء من الخطة، وبكرة نكمل على نفس الهدوء.</div>'
+          +'<button type="button" class="c90-btn soft" id="c90Unrest">لأ، هوثّق يومي عادي</button>';
+      }else{
+        html+='<div class="c90-fields">'
+          +'<label>خطوات النهاردة<input id="c90Steps" type="number" inputmode="numeric" min="0" step="1" value="'+(today&&today.steps!=null?today.steps:'')+'" placeholder="رقم خطواتك"></label>'
+          +'<label>دقائق الحركة<input id="c90ExMin" type="number" inputmode="numeric" min="0" step="1" value="'+(today&&today.exMin!=null?today.exMin:'')+'" placeholder="دقائق"></label>'
+          +'<label>نوع الحركة<select id="c90ExType"><option value="">اختر (اختياري)</option>'
+          +C90_EX_TYPES.map(function(x){ return '<option value="'+x+'"'+(today&&today.exType===x?' selected':'')+'>'+x+'</option>'; }).join('')
+          +'</select></label>'
+          +'<label>ساعات نوم امبارح<input id="c90Sleep" type="number" inputmode="decimal" min="0" step="0.5" value="'+(today&&today.sleep!=null?today.sleep:'')+'" placeholder="ساعات"></label>'
+          +'</div>'
+          +'<div class="c90-sub" style="font-weight:800;color:inherit">وجبات بنظام الطبق النهاردة</div>'
+          +'<div class="c90-meals">'
+          +[['b','فطار'],['l','غدا'],['d','عشا']].map(function(m){
+              return '<button type="button" class="c90-meal'+(today&&today.meals[m[0]]?' on':'')+'" data-c90meal="'+m[0]+'">'+m[1]+'</button>'; }).join('')
+          +'</div>'
+          +'<div class="c90-sub" style="font-weight:800;color:inherit">أكواب المية</div>'
+          +'<div class="c90-water"><button type="button" id="c90WaterMinus" aria-label="كوب أقل">−</button>'
+          +'<b id="c90WaterVal">'+fmt(c90WaterDraft)+' كوب</b>'
+          +'<button type="button" id="c90WaterPlus" aria-label="كوب زيادة">+</button></div>'
+          +'<div class="c90-fields" style="margin-top:10px"><label style="grid-column:1/-1">ملحوظة صغيرة (اختياري)'
+          +'<input id="c90Note" type="text" maxlength="120" value="'+c90Esc(today?today.note:'')+'" placeholder="سطر واحد عن يومك"></label></div>'
+          +'<button type="button" class="c90-btn teal" id="c90SaveDay">'+(today?'حدّث توثيق النهاردة':'وثّق يومي')+'</button>'
+          +'<button type="button" class="c90-btn soft" id="c90Rest"'+(restUsed>=2?' disabled':'')+'>'
+          +(restUsed>=2?'خلصت يومين الاستراحة في المرحلة دي':'النهاردة يوم استراحة ('+fmt(2-restUsed)+' فاضل في المرحلة)')+'</button>'
+          +'<div class="c90-sub">لو جسمك محتاج راحة أطول من كده، ارتاح وسيب التوثيق خالص — مفيش عقاب ولا تصفير، وارجع وثّق وقت ما تقدر.</div>';
+      }
+      html+='</div>';
+    }
+    html+='<div class="c90-card"><h3>شارات التوثيق</h3><div class="c90-badges">'
+      +c90Badges(data,shownDay).map(function(b){
+          return '<span class="c90-badge'+(b[1]?'':' off')+'">'+(b[1]?'★ ':'')+b[0]+'</span>'; }).join('')
+      +'</div><div class="c90-sub">الشارات بتتفتح بالتوثيق والمحطات بس — مفيش شارة مربوطة برقم في جسمك.</div></div>';
+    var r=c90WeekReport(data);
+    html+='<div class="c90-card"><h3>تقرير آخر ٧ أيام</h3><div class="c90-report">'
+      +'أيام موثقة: <b>'+fmt(r.logged)+' من ٧</b><br>'
+      +(r.stepsAvg!=null?'متوسط خطواتك الموثقة: <b>'+fmt(Math.round(r.stepsAvg))+'</b><br>':'')
+      +(r.sleepAvg!=null?'متوسط نومك الموثق: <b>'+fmt(Math.round(r.sleepAvg*10)/10)+' ساعة</b><br>':'')
+      +(r.waterAvg!=null?'متوسط أكواب المية: <b>'+fmt(Math.round(r.waterAvg*10)/10)+'</b><br>':'')
+      +'وجبات بنظام الطبق: <b>'+fmt(r.meals)+'</b> · أيام حركة: <b>'+fmt(r.exDays)+'</b><br>'
+      +'أكتر عادة موثقة عندك: <b>'+r.strong[0]+' ('+fmt(r.strong[1])+')</b><br>'
+      +'خطوتك الجاية: <b>'+r.next+'</b>'
+      +'</div></div>';
+    html+='<div class="c90-card"><h3>أقسام تساعدك في يومك</h3><div class="c90-links">'
+      +'<button type="button" data-c90goto="gym">تمرينات الجيم</button>'
+      +'<button type="button" data-c90goto="recipes">وصفات صحية</button>'
+      +'<button type="button" data-c90goto="weekly">قياساتي أسبوعيًا</button>'
+      +'</div><div class="c90-sub">قياساتك الأسبوعية مكانها قسمها الخاص، والتحدي هنا بيوثق عاداتك اليومية بس.</div></div>';
+    html+='<div class="c90-card"><h3>أهدافك</h3>'+c90GoalsForm(data,'c90e')
+      +'<button type="button" class="c90-btn soft" id="c90SaveGoals">احفظ الأهداف</button></div>';
+    html+='<div class="c90-card"><h3>بيانات التحدي على جهازك</h3>'
+      +'<div class="c90-sub">بياناتك على جهازك بس، ومفيش حاجة بتتبعت لأي مكان. النسخة الاحتياطية العامة من التطبيق بتشمل بيانات التحدي بتنبيه صريح قبل التصدير.</div>'
+      +'<button type="button" class="c90-btn soft" id="c90ImportBtn">استرجاع بيانات التحدي من نسخة احتياطية</button>'
+      +'<input type="file" id="c90ImportFile" accept="application/json,.json" style="display:none">'
+      +(finished?'<button type="button" class="c90-btn teal" id="c90Restart">ابدأ دورة ٩٠ يوم جديدة</button>'
+                :'<button type="button" class="c90-btn soft" id="c90Restart">ابدأ التحدي من الأول</button>')
+      +'<button type="button" class="c90-btn soft" id="c90Wipe">حذف كل بيانات التحدي</button></div>';
+  }
+  html+='<div class="c90-disc"><b>ملحوظة مهمة:</b> '+C90_DISC+'</div>';
+  pg.innerHTML=html;
+  c90Bind(data,tk,phase,finished);
+}
+function c90Bind(data,tk,phase,finished){
+  var startBtn=document.getElementById('c90Start');
+  if(startBtn) startBtn.addEventListener('click',function(){
+    var g=c90ReadGoals('c90'); if(g.err){ toast(g.err); return; }
+    var d=c90Load(); d.start=tk; d.goals=g.goals;
+    if(c90Save(d)){ c90WaterDraft=null; toast('بدأ تحدي الـ٩٠ يوم ✓ يومك الأول النهاردة'); renderChallenge90(); }
+  });
+  pg_queryMeals();
+  function pg_queryMeals(){
+    document.querySelectorAll('[data-c90meal]').forEach(function(b){
+      b.addEventListener('click',function(){ b.classList.toggle('on'); });
+    });
+  }
+  var plus=document.getElementById('c90WaterPlus'),minus=document.getElementById('c90WaterMinus');
+  function waterShow(){ var el=document.getElementById('c90WaterVal');
+    if(el) el.textContent=fmt(c90WaterDraft||0)+' كوب'; }
+  if(plus) plus.addEventListener('click',function(){
+    c90WaterDraft=Math.min(30,(c90WaterDraft||0)+1); waterShow(); });
+  if(minus) minus.addEventListener('click',function(){
+    c90WaterDraft=Math.max(0,(c90WaterDraft||0)-1); waterShow(); });
+  var saveDay=document.getElementById('c90SaveDay');
+  if(saveDay) saveDay.addEventListener('click',function(){
+    function raw(id){ var el=document.getElementById(id); return el?el.value.trim():''; }
+    var fields=[['c90Steps',0,100000,'الخطوات'],['c90ExMin',0,600,'دقائق الحركة'],['c90Sleep',0,24,'ساعات النوم']];
+    var vals={};
+    for(var i=0;i<fields.length;i++){
+      var r=raw(fields[i][0]);
+      if(r===''){ vals[fields[i][0]]=null; continue; }
+      var n=c90Num(r,fields[i][1],fields[i][2]);
+      if(n==null){ toast('راجع رقم '+fields[i][3]+' — شكله مش مظبوط، أو سيبه فاضي'); return; }
+      vals[fields[i][0]]=n;
+    }
+    var meals={b:false,l:false,d:false};
+    document.querySelectorAll('[data-c90meal].on').forEach(function(b){
+      meals[b.getAttribute('data-c90meal')]=true; });
+    var day={steps:vals.c90Steps==null?null:Math.round(vals.c90Steps),meals:meals,
+      exMin:vals.c90ExMin==null?null:Math.round(vals.c90ExMin),
+      exType:raw('c90ExType'),sleep:vals.c90Sleep,
+      water:(c90WaterDraft&&c90WaterDraft>0)?c90WaterDraft:null,
+      rest:false,note:raw('c90Note').slice(0,120)};
+    if(!c90SanitizeDay(day)){ toast('وثّق حاجة واحدة على الأقل في يومك، أو اختار يوم استراحة'); return; }
+    var d=c90Load(); d.days[tk]=day;
+    if(c90Save(d)){ toast('اتوثق يومك على جهازك ✓'); renderChallenge90(); }
+  });
+  var restBtn=document.getElementById('c90Rest');
+  if(restBtn) restBtn.addEventListener('click',function(){
+    var d=c90Load();
+    if(c90RestUsed(d,phase,tk)>=2){ toast('خلصت يومين الاستراحة في المرحلة دي'); return; }
+    if(d.days[tk]&&!window.confirm('النهاردة موثق أصلًا — تحويله ليوم استراحة هيشيل توثيق النهاردة. متأكد؟')) return;
+    d.days[tk]={steps:null,meals:{b:false,l:false,d:false},exMin:null,exType:'',
+      sleep:null,water:null,rest:true,note:''};
+    if(c90Save(d)){ c90WaterDraft=null; toast('يوم استراحة مسجل — الراحة جزء من الخطة'); renderChallenge90(); }
+  });
+  var unrest=document.getElementById('c90Unrest');
+  if(unrest) unrest.addEventListener('click',function(){
+    var d=c90Load(); delete d.days[tk];
+    if(c90Save(d)){ c90WaterDraft=null; renderChallenge90(); }
+  });
+  document.querySelectorAll('[data-c90goto]').forEach(function(b){
+    b.addEventListener('click',function(){ showPage(b.getAttribute('data-c90goto')); });
+  });
+  var saveGoals=document.getElementById('c90SaveGoals');
+  if(saveGoals) saveGoals.addEventListener('click',function(){
+    var g=c90ReadGoals('c90e'); if(g.err){ toast(g.err); return; }
+    var d=c90Load(); d.goals=g.goals;
+    if(c90Save(d)){ toast('اتحفظت أهدافك ✓'); renderChallenge90(); }
+  });
+  var impBtn=document.getElementById('c90ImportBtn'),impFile=document.getElementById('c90ImportFile');
+  if(impBtn&&impFile){
+    impBtn.addEventListener('click',function(){ impFile.value=''; impFile.click(); });
+    impFile.addEventListener('change',function(){
+      var f=impFile.files&&impFile.files[0]; if(!f) return;
+      var rd=new FileReader();
+      rd.onload=function(){
+        try{
+          var obj=JSON.parse(rd.result);
+          var clean=c90Sanitize(obj&&obj.challenge90);
+          if(!clean){ toast('الملف ده ما فيهوش بيانات تحدي ٩٠ يوم'); return; }
+          if(!window.confirm('هيتم استبدال بيانات التحدي الحالية ببيانات الملف ('+fmt(Object.keys(clean.days).length)+' يوم موثق). متأكد؟')) return;
+          if(c90Save(clean)){ c90WaterDraft=null; toast('رجعت بيانات التحدي ✓'); renderChallenge90(); }
+        }catch(e){ toast('الملف ده مش سليم'); }
+      };
+      rd.readAsText(f);
+    });
+  }
+  var restart=document.getElementById('c90Restart');
+  if(restart) restart.addEventListener('click',function(){
+    if(!window.confirm('بدء دورة جديدة من النهاردة هيشيل توثيق الدورة الحالية من جهازك. متأكد؟')) return;
+    var d=c90Load(); d.start=tk; d.days={};
+    if(c90Save(d)){ c90WaterDraft=null; toast('بدأت دورة جديدة ✓ يومك الأول النهاردة'); renderChallenge90(); }
+  });
+  var wipe=document.getElementById('c90Wipe');
+  if(wipe) wipe.addEventListener('click',function(){
+    if(!window.confirm('حذف كل بيانات تحدي ٩٠ يوم نهائيًا؟ التوثيق والأهداف هيتمسحوا من جهازك ومش هيرجعوا.')) return;
+    try{ localStorage.removeItem(C90_KEY); }catch(e){}
+    c90WaterDraft=null; toast('اتمسحت كل بيانات التحدي'); renderChallenge90();
+  });
+}
+(function(){
+  var wrap=document.getElementById('app');
+  var pg=document.getElementById('page-challenge90');
+  if(wrap&&pg) wrap.appendChild(pg);
+  var sheet=document.getElementById('moreSheet');
+  if(sheet){
+    var grid=sheet.querySelector('.moregrid');
+    if(grid&&!grid.querySelector('[data-goto="challenge90"]')){
+      var mb=document.createElement('button'); mb.setAttribute('data-goto','challenge90');
+      mb.innerHTML='<span class="ni">'+c90Icon(24)+'</span>تحدي ٩٠ يوم';
+      mb.addEventListener('click',function(){ sheet.classList.remove('on'); showPage('challenge90'); });
+      grid.appendChild(mb);
+    }
+  }
+  var side=document.getElementById('sideNav');
+  if(side&&!side.querySelector('[data-sbpage="challenge90"]')){
+    var sb=document.createElement('button'); sb.type='button'; sb.className='sb-btn';
+    sb.setAttribute('data-sbpage','challenge90');
+    sb.innerHTML='<span class="ni">'+c90Icon(22)+'</span>تحدي ٩٠ يوم';
+    sb.addEventListener('click',function(){ showPage('challenge90'); });
+    var foot=side.querySelector('.sb-foot');
+    if(foot) side.insertBefore(sb,foot); else side.appendChild(sb);
+  }
+  var _rhC90=renderHome;
+  renderHome=function(){
+    _rhC90();
+    try{
+      var home=document.getElementById('page-home');
+      if(!home) return;
+      home.querySelectorAll('.c90-entry').forEach(function(x){ x.remove(); });
+      var anchor=home.querySelector('.sw-entry.wm')||home.querySelector('.sw-entry')
+        ||home.querySelector('.md-entry')||home.querySelector('.rc-entry')
+        ||home.querySelector('.gym-entry')||home.querySelector('.news-entry')
+        ||home.querySelector('.qa-grid');
+      if(!anchor) return;
+      var data=c90Load(), tk=todayKey(), dn=c90DayNum(data,tk);
+      var sub;
+      if(!data.start) sub='توثيق يومي هادي لخطواتك وأكلك وحركتك ونومك ومية يومك';
+      else if(dn>90) sub='خلصت الـ٩٠ يوم — تقدر تبدأ دورة جديدة وقت ما تحب';
+      else if(data.days[tk]) sub='يوم '+fmt(dn)+' من ٩٠ — يومك موثق، كمل على نفس الهدوء';
+      else sub='يوم '+fmt(dn)+' من ٩٠ — وثّق يومك في أقل من دقيقة';
+      var e=document.createElement('button');
+      e.type='button'; e.className='c90-entry';
+      e.innerHTML='<span class="ne-ic">'+c90Icon(24)+'</span>'
+        +'<span><b>تحدي ٩٠ يوم</b><small>'+sub+'</small></span><span class="ne-arr">‹</span>';
+      e.addEventListener('click',function(){ showPage('challenge90'); });
+      anchor.insertAdjacentElement('afterend',e);
+    }catch(e){}
+  };
+  var _spC90=showPage;
+  showPage=function(p){
+    if(p==='challenge90'){
+      currentPage=p;
+      document.querySelectorAll('.page').forEach(function(x){
+        x.classList.toggle('on', x.id==='page-challenge90'); });
+      document.querySelectorAll('#bottomnav button').forEach(function(b){
+        b.classList.toggle('on', !!b.getAttribute('data-morenav'));
+      });
+      document.querySelectorAll('#sideNav .sb-btn').forEach(function(b){
+        b.classList.toggle('on', b.getAttribute('data-sbpage')==='challenge90');
+      });
+      c90WaterDraft=null;
+      renderChallenge90();
+      window.scrollTo(0,0);
+      try{ history.replaceState(null,'','#challenge90'); }catch(e){}
+      return;
+    }
+    var mp=document.getElementById('page-challenge90');
+    if(mp) mp.classList.remove('on');
+    document.querySelectorAll('#sideNav .sb-btn[data-sbpage="challenge90"]')
+      .forEach(function(b){ b.classList.remove('on'); });
+    _spC90(p);
+  };
+  /* النسخة الاحتياطية العامة تشمل بيانات التحدي بتنبيه صريح قبل التصدير،
+     وبتحافظ على بيانات تذكير الدوا والقياسات والبدائل القائمة في نفس الملف */
+  if(typeof v2Export==='function'){
+    var _expC90=v2Export;
+    v2Export=function(){
+      var c90=c90Load();
+      if(!c90.start&&!Object.keys(c90.days).length){ _expC90(); return; }
+      var meds=(typeof mdLoad==='function')?mdLoad():{meds:[],log:[]};
+      var wm=(typeof wmLoad==='function')?wmLoad():{entries:[]};
+      var photosP=(typeof vaultAllPhotos==='function')?vaultAllPhotos():Promise.resolve([]);
+      photosP.then(function(photos){
+        var swaps=(typeof swTriedLoad==='function')?swTriedLoad():null;
+        var parts=['بيانات برنامجك الأساسية (ملفك وسجلاتك وقياساتك ومراجعاتك)',
+          'بيانات تحدي ٩٠ يوم وملحوظاتك'];
+        if(photos&&photos.length) parts.push('صور تقدمك ('+fmt(photos.length)+' صورة)');
+        if(meds.meds.length||meds.log.length) parts.push('أسماء أدويتك ومواعيدها وسجل الأخذ والتخطي وملاحظاتك من قسم تذكير الدوا');
+        if(wm.entries.length) parts.push('قياساتك الأسبوعية وملحوظاتك');
+        if(swaps&&swaps.ids&&swaps.ids.length) parts.push('تبديلات جرّبتها النهاردة من قسم بدائل ذكية');
+        if(!window.confirm('النسخة الاحتياطية هتحتوي: '+parts.join('، وكمان ')+'. احتفظ بالملف في مكان آمن. نكمل؟')) return;
+        var data={app:'brand-product',version:APP_VERSION,exportedAt:new Date().toISOString(),
+          state:state,photos:photos,medsReminder:meds,measurementsWeekly:wm,
+          swapsTried:swaps,
+          challenge90:c90};
+        try{
+          var blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+          var url=URL.createObjectURL(blob), a=document.createElement('a');
+          a.href=url; a.download='brand-product-backup-'+todayKey()+'.json';
+          document.body.appendChild(a); a.click();
+          setTimeout(function(){ try{ URL.revokeObjectURL(url); a.remove(); }catch(e){} },800);
+          try{ localStorage.setItem('bp_last_backup_v1',todayKey()); }catch(e){}
+          toast('نزل ملف نسختك الاحتياطية ✓ وفيه كل اللي اتقال في التأكيد — احتفظ بيه في مكان آمن');
+        }catch(e){ toast('المتصفح منع التنزيل — جرّب من كروم'); }
+      }).catch(function(){ toast('حصلت مشكلة في تجهيز النسخة — جرّب تاني'); });
+    };
+  }
+  window.addEventListener('hashchange',function(){
+    var hh=(location.hash||'').slice(1);
+    if(hh==='challenge90'&&currentPage!=='challenge90') showPage('challenge90');
+  });
+  var h0=(location.hash||'').slice(1);
+  if(h0==='challenge90') showPage('challenge90');
+  else if(typeof currentPage!=='undefined'&&currentPage==='home'&&typeof state!=='undefined'&&state.profile) renderHome();
+})();
+</script>
+<!-- CH90-END -->
 </body>
 </html>
