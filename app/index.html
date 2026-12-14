@@ -259,7 +259,7 @@ html[data-theme="dark"] .dot.y{box-shadow:0 0 0 3px #4a3a10}
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-var APP_VERSION='1.4.1';
+var APP_VERSION='1.7.0';
 var ICONS={
 'home':'<path d="M3 10.8 12 3l9 7.8"/><path d="M5.5 9.8V20a1.5 1.5 0 0 0 1.5 1.5h3.5v-6h3v6H17a1.5 1.5 0 0 0 1.5-1.5V9.8"/>',
 'ruler':'<path d="M3.5 16.5 16.5 3.5a1.8 1.8 0 0 1 2.5 0l1.5 1.5a1.8 1.8 0 0 1 0 2.5L7.5 20.5a1.8 1.8 0 0 1-2.5 0L3.5 19a1.8 1.8 0 0 1 0-2.5z"/><path d="m8 16 1.8 1.8M11 13l1.8 1.8M14 10l1.8 1.8"/>',
@@ -3761,6 +3761,770 @@ html[data-theme="dark"] .scard .simg{background:#3A2E24}
   sync(typeof currentPage!=='undefined'?currentPage:'home');
 })();
 </script>
+
+
+<!-- ===== قسم «أخبار صحية» (staging محلي — اعتماد مالك 2026-12-14، بلا نشر حي) =====
+     بيانات ثابتة داخل الملف: تعمل دون اتصال، صفر جمع بيانات، صفر مفاتيح تخزين جديدة.
+     التحديث الأسبوعي: جمع من مصدر أولي ← مراجعة صحية/قانونية ← ختم مكتب التحقق
+     ← اعتماد مالك مجمع ← استبدال NEWS_ITEMS وNEWS_UPDATED وإعادة البناء. -->
+<section class="page" id="page-news" aria-label="أخبار صحية"></section>
+<style id="news-section-css">
+.news-hero{padding:18px;border-radius:22px;background:linear-gradient(150deg,#6D4785,#4A3260 55%,#37254A);color:#FFF6EC;box-shadow:0 14px 28px -14px rgba(61,44,78,.55);margin-bottom:14px}
+.news-hero h2{font-size:22px;font-weight:900;margin:0 0 6px}
+.news-hero p{font-size:14px;line-height:1.9;opacity:.95;margin:0}
+.news-badge{display:inline-block;margin-top:11px;background:#D95F38;color:#fff;font-size:12.5px;font-weight:800;padding:5px 13px;border-radius:99px}
+.news-chips{display:flex;gap:8px;padding:2px 2px 13px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.news-chips::-webkit-scrollbar{display:none}
+.news-chip{flex:0 0 auto;border:2px solid #EBDCCB;background:#FFFDF9;color:#4A3260;font-family:inherit;font-size:13.5px;font-weight:800;padding:8px 15px;border-radius:99px;cursor:pointer;box-shadow:none}
+.news-chip.on{background:#D95F38;border-color:#D95F38;color:#fff}
+.news-card{background:#FFFDF9;border-radius:20px;padding:17px;box-shadow:0 3px 14px rgba(61,44,78,.08);border-top:6px solid #E08A3C;margin-bottom:14px;min-width:0}
+.news-card.c-labels{border-top-color:#D95F38}.news-card.c-food{border-top-color:#2E9E7B}.news-card.c-safety{border-top-color:#E4572E}.news-card.c-move{border-top-color:#3E7CB1}.news-card.c-sleep{border-top-color:#7A3B8F}
+.news-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#8A7A8F;margin-bottom:9px}
+.news-cat{font-weight:900;padding:3px 11px;border-radius:99px;background:#FAF2E9;color:#4A3260}
+.news-card h3{font-size:18px;font-weight:900;line-height:1.55;margin:0 0 8px;color:var(--ink)}
+.news-card p{font-size:14.5px;line-height:1.95;color:#46334D;margin:0}
+.news-action{margin-top:13px;background:#FFF3E4;border-radius:14px;padding:11px 13px;font-size:14px;line-height:1.85;color:#46334D}
+.news-action b{color:#C7512F}
+.news-tool{margin-top:9px;display:inline-block;background:linear-gradient(135deg,#D95F38,#B44A28);color:#fff;border:none;font-family:inherit;font-size:13.5px;font-weight:800;padding:8px 16px;border-radius:99px;cursor:pointer;box-shadow:0 8px 18px -8px rgba(199,81,47,.55)}
+.news-src{margin-top:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#8A7A8F;border-top:1px dashed #EBDCCB;padding-top:11px}
+.news-src a{color:#C7512F;font-weight:900;text-decoration:none}
+.news-disc{background:#37254A;color:#FFF6EC;border-radius:18px;padding:15px 17px;font-size:13.5px;line-height:1.95}
+.news-disc b{color:#F2B25C}
+.news-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:none;cursor:pointer;font-family:inherit;margin:0 0 10px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#6D4785,#4A3260);color:#FFF6EC;box-shadow:0 12px 24px -14px rgba(61,44,78,.6)}
+.news-entry .ne-ic{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.news-entry b{font-size:16.5px;font-weight:900;display:block}
+.news-entry small{font-size:12.5px;opacity:.9;line-height:1.6;display:block}
+.news-entry .ne-arr{margin-inline-start:auto;font-size:22px;flex:none}
+html[data-theme="dark"] .news-chip{background:#2A211A;border-color:#3E322A;color:#E4CDF5}
+html[data-theme="dark"] .news-chip.on{background:#D95F38;border-color:#D95F38;color:#fff}
+html[data-theme="dark"] .news-card{background:#2A211A}
+html[data-theme="dark"] .news-card p,html[data-theme="dark"] .news-action{color:#E8DCCB}
+html[data-theme="dark"] .news-action{background:#3A2C1E}
+html[data-theme="dark"] .news-cat{background:#3A3120;color:#F2B25C}
+html[data-theme="dark"] .news-src{border-top-color:#3E322A}
+@media (min-width:1024px){
+  #page-news.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+  #page-news .news-hero,#page-news .news-chips,#page-news .news-disc{grid-column:1/-1}
+  #page-news .news-card{margin:0}
+  .news-hero{padding:26px 30px}.news-hero h2{font-size:28px}
+}
+@media (min-width:1700px){ #page-news.on{grid-template-columns:repeat(3,minmax(0,1fr))} }
+</style>
+<script id="news-section-js">
+/* ===== أخبار صحية: بيانات ثابتة موثقة المصدر والتاريخ (آخر تحديث أدناه) ===== */
+var NEWS_UPDATED='١٤ ديسمبر ٢٠٢٦';
+var NEWS_CATS=[['all','الكل'],['labels','غذاء وملصقات'],['food','أكل متوازن'],['safety','سلامة غذاء'],['move','حركة'],['sleep','نوم']];
+var NEWS_ITEMS=[
+ {cat:'labels',catName:'غذاء وملصقات',when:'تركيا — يبدأ ١ يناير ٢٠٢٧',
+  title:'الصورة على العلبة مش الحقيقة: تركيا تمنع الملصقات المضللة',
+  body:'من أول ٢٠٢٧، المنتج اللي طعمه من نكهة صناعية مش هيتحط على علبته صورة فاكهة حقيقية، والسمن النباتي مش هيتكتب عليه كلام يوحي إنه زبدة. الاسم الحقيقي للمنتج ووزنه لازم يظهروا بوضوح على وش العلبة، والمخالف يتشال من السوق.',
+  action:'قبل ما تشتري، اقرأ اسم المنتج الحقيقي والمكونات، مش الصورة الكبيرة على العلبة.',
+  toolLabel:'دليل الأصناف في المكتبة',tool:"showPage('library')",
+  srcName:'المصدر: الجريدة الرسمية التركية — ٦ أبريل ٢٠٢٤',src:'https://www.resmigazete.gov.tr/eskiler/2024/04/20240406-17.htm'},
+ {cat:'food',catName:'أكل متوازن',when:'٢ ديسمبر ٢٠٢٦',
+  title:'الأكل الصحي بيتقاس بثلاثة: كفاية وتنوع واعتدال',
+  body:'منظمة الصحة العالمية والفاو واليونيسف أصدرت دليلًا جديدًا لقياس صحة الأكل في الدول، وخلاصته البسيطة: أكلك يكون كافيًا ومتنوعًا، وباعتدال في الحلويات والمشروبات المحلاة والأكل المقلي والمالح.',
+  action:'ده نفس منطق نظام الطبق عندك: نوّع، وخلّي الحلو والمقلي بكمية صغيرة.',
+  toolLabel:'سجل الأكل في برنامجك',tool:"showPage('home');setTimeout(function(){dashOpenFold('fold-fastfood')},150)",
+  srcName:'المصدر: منظمة الصحة العالمية — ٢ ديسمبر ٢٠٢٦',src:'https://www.who.int/publications/i/item/9789240125360'},
+ {cat:'safety',catName:'سلامة غذاء',when:'١٠ ديسمبر ٢٠٢٦',
+  title:'السعودية منعت دخول أكثر من ١٢٤٧ طن أغذية ملوثة في ٣ شهور',
+  body:'هيئة الغذاء والدواء السعودية أعلنت منع دخول أكثر من ١٢٤٧ طنًا من الأغذية الملوثة خلال الربع الثالث من ٢٠٢٦، وضبط نحو ٣٠٠ ألف عبوة مخالفة. الإبلاغ عن مخالفة غذائية في السعودية على الرقم الموحد 19999.',
+  action:'اشتري من مكان موثوق، وبص على تاريخ الصلاحية وسلامة العبوة قبل ما تدفع.',
+  toolLabel:'المكتبة وسلامة الأكل',tool:"showPage('library')",
+  srcName:'المصدر: وكالة الأنباء السعودية — ١٠ ديسمبر ٢٠٢٦',src:'https://www.spa.gov.sa/N2747953'},
+ {cat:'move',catName:'حركة',when:'٤ نوفمبر ٢٠٢٦',
+  title:'ثلث البالغين في العالم حركتهم أقل من المطلوب',
+  body:'منظمة الصحة العالمية بتقول إن ٣١٪ من البالغين لا يصلون للحركة الموصى بها: ١٥٠ دقيقة نشاط متوسط في الأسبوع على الأقل، وتمارين تقوية عضلات يومين. أي حركة أحسن من مفيش.',
+  action:'مؤقّت المشي في برنامجك بيقربك من الرقم ده خطوة خطوة، من غير ما تضغط على نفسك.',
+  toolLabel:'افتح مؤقّت المشي',tool:'openWalkTimer()',
+  srcName:'المصدر: منظمة الصحة العالمية — ٤ نوفمبر ٢٠٢٦',src:'https://www.who.int/news-room/fact-sheets/detail/physical-activity'},
+ {cat:'sleep',catName:'نوم',when:'٢٩ أبريل ٢٠٢٦',
+  title:'٣ من كل ١٠ بالغين بيناموا أقل من ٧ ساعات',
+  body:'بيانات أمريكية حديثة من مراكز مكافحة الأمراض بتقول إن ٣٠٫٥٪ من البالغين ناموا أقل من ٧ ساعات في اليوم خلال ٢٠٢٤، والتوصية للبالغين ٧ ساعات فأكثر كل ليلة.',
+  action:'سجّل نومك في البرنامج أسبوع، وشوف الفرق في جوعك وطاقتك تاني يوم.',
+  toolLabel:'نقرات يومك في الرئيسية',tool:"showPage('home')",
+  srcName:'المصدر: مراكز مكافحة الأمراض CDC — ٢٩ أبريل ٢٠٢٦',src:'https://www.cdc.gov/nchs/products/databriefs/db559.htm'}
+];
+var newsFilter='all';
+function newsIcon(s){return '<svg width="'+(s||24)+'" height="'+(s||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/></svg>';}
+function renderNews(){
+  var el=document.getElementById('page-news'); if(!el) return;
+  var h='<div class="news-hero"><h2>أخبار صحية — خبر يفيد طبقك، من مصدره الأصلي</h2>'
+    +'<p>كل خبر هنا من جهة رسمية أو منظمة عالمية، بتاريخه ورابط مصدره. كلام تعليمي عام يساعدك تقرر في أكلك وحركتك ونومك.</p>'
+    +'<span class="news-badge">آخر تحديث: '+NEWS_UPDATED+'</span></div>';
+  h+='<div class="news-chips" role="tablist" aria-label="تصنيفات الأخبار">'
+    +NEWS_CATS.map(function(c){return '<button type="button" class="news-chip'+(newsFilter===c[0]?' on':'')+'" data-newsf="'+c[0]+'">'+c[1]+'</button>';}).join('')
+    +'</div>';
+  NEWS_ITEMS.forEach(function(n){
+    if(newsFilter!=='all' && n.cat!==newsFilter) return;
+    h+='<article class="news-card c-'+n.cat+'" data-cat="'+n.cat+'">'
+      +'<div class="news-meta"><span class="news-cat">'+n.catName+'</span><span>'+n.when+'</span></div>'
+      +'<h3>'+n.title+'</h3><p>'+n.body+'</p>'
+      +'<div class="news-action"><b>يفيدك إزاي؟</b> '+n.action
+      +'<br><button type="button" class="news-tool" onclick="'+n.tool+'">'+n.toolLabel+'</button></div>'
+      +'<div class="news-src"><span>'+n.srcName+'</span><a href="'+n.src+'" target="_blank" rel="noopener">المصدر ↗</a></div>'
+      +'</article>';
+  });
+  h+='<div class="news-disc"><b>ملحوظة مهمة:</b> ده كلام تعليمي عام، مش تشخيص ولا علاج. لو عندك حالة صحية أو بتاخد دوا، القرار دايمًا لطبيبك المعالج.</div>';
+  el.innerHTML=h;
+  el.querySelectorAll('[data-newsf]').forEach(function(b){
+    b.addEventListener('click',function(){ newsFilter=b.getAttribute('data-newsf'); renderNews(); });
+  });
+}
+(function(){
+  /* نقل صفحة الأخبار داخل حاوية التطبيق */
+  var wrap=document.getElementById('app'), pg=document.getElementById('page-news');
+  if(wrap&&pg) wrap.appendChild(pg);
+  /* مدخل «المزيد» دون كسر التنقل السفلي ٤ وجهات */
+  var sheet=document.getElementById('moreSheet');
+  if(sheet){
+    var grid=sheet.querySelector('.moregrid');
+    if(grid && !grid.querySelector('[data-goto="news"]')){
+      var mb=document.createElement('button'); mb.setAttribute('data-goto','news');
+      mb.innerHTML='<span class="ni">'+newsIcon(24)+'</span>أخبار صحية';
+      mb.addEventListener('click',function(){ sheet.classList.remove('on'); showPage('news'); });
+      grid.appendChild(mb);
+    }
+  }
+  /* مدخل الشريط الجانبي على سطح المكتب */
+  var side=document.getElementById('sideNav');
+  if(side && !side.querySelector('[data-sbpage="news"]')){
+    var sb=document.createElement('button'); sb.type='button'; sb.className='sb-btn'; sb.setAttribute('data-sbpage','news');
+    sb.innerHTML='<span class="ni">'+newsIcon(22)+'</span>أخبار صحية';
+    sb.addEventListener('click',function(){ showPage('news'); });
+    var foot=side.querySelector('.sb-foot');
+    if(foot) side.insertBefore(sb,foot); else side.appendChild(sb);
+  }
+  /* مدخل الرئيسية: شريط واضح تحت شبكة الخدمات */
+  var _rhNews=renderHome;
+  renderHome=function(){
+    _rhNews();
+    try{
+      var home=document.getElementById('page-home');
+      if(!home || home.querySelector('.news-entry')) return;
+      var qa=home.querySelector('.qa-grid');
+      if(!qa) return;
+      var entry=document.createElement('button');
+      entry.type='button'; entry.className='news-entry';
+      entry.innerHTML='<span class="ne-ic">'+newsIcon(24)+'</span>'
+        +'<span><b>أخبار صحية</b><small>خبر يفيد طبقك، من مصدره الأصلي — آخر تحديث '+NEWS_UPDATED+'</small></span>'
+        +'<span class="ne-arr">‹</span>';
+      entry.addEventListener('click',function(){ showPage('news'); });
+      qa.parentNode.insertAdjacentElement('afterend',entry);
+    }catch(e){}
+  };
+  /* توجيه صفحة الأخبار فوق showPage القائمة دون تغيير سلوك بقية الصفحات */
+  var _spNews=showPage;
+  showPage=function(p){
+    if(p==='news'){
+      currentPage='news';
+      document.querySelectorAll('.page').forEach(function(x){ x.classList.toggle('on', x.id==='page-news'); });
+      document.querySelectorAll('#bottomnav button').forEach(function(b){
+        b.classList.toggle('on', !!b.getAttribute('data-morenav'));
+      });
+      document.querySelectorAll('#sideNav .sb-btn').forEach(function(b){
+        b.classList.toggle('on', b.getAttribute('data-sbpage')==='news');
+      });
+      renderNews();
+      window.scrollTo(0,0);
+      try{ history.replaceState(null,'','#news'); }catch(e){}
+      return;
+    }
+    var np=document.getElementById('page-news'); if(np) np.classList.remove('on');
+    document.querySelectorAll('#sideNav .sb-btn[data-sbpage="news"]').forEach(function(b){ b.classList.remove('on'); });
+    _spNews(p);
+  };
+  window.addEventListener('hashchange',function(){
+    if((location.hash||'')==='#news' && currentPage!=='news') showPage('news');
+  });
+  if((location.hash||'')==='#news') showPage('news');
+  else if(typeof currentPage!=='undefined' && currentPage==='home' && typeof state!=='undefined' && state.profile) renderHome();
+})();
+</script>
+
+
+
+
+
+
+
+
+<!-- GYM-START قسم «تمرينات الجيم» (staging محلي — اعتماد مالك 2026-12-14، بلا نشر حي)
+     بيانات ثابتة داخل الملف: تعمل دون اتصال، صفر مفاتيح تخزين جديدة،
+     حالة «خلصت» في ذاكرة الجلسة فقط. صدق علمي: لا إذابة موضعية لدهون البطن. -->
+<section class="page" id="page-gym" aria-label="تمرينات الجيم"></section>
+<style id="gym-section-css">
+.gym-hero{padding:18px;border-radius:22px;background:linear-gradient(150deg,#8A3B2E,#6B2D3B 55%,#4A2545);color:#FFF6EC;box-shadow:0 14px 28px -14px rgba(74,37,69,.55);margin-bottom:14px}
+.gym-hero h2{font-size:22px;font-weight:900;margin:0 0 6px}
+.gym-hero p{font-size:14px;line-height:1.9;opacity:.95;margin:0}
+.gym-honest{background:#FFF3D6;border:1.5px solid #E8B84B;border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.85;color:#5b4a1e}
+.gym-honest b{color:#8A5A00}
+.gym-h3{font-size:17px;font-weight:900;margin:18px 2px 10px;color:var(--ink)}
+.gym-tracks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gym-track{border:none;text-align:right;font-family:inherit;cursor:pointer;border-radius:18px;padding:14px;min-height:108px;color:#3B2335;box-shadow:0 3px 12px rgba(61,44,78,.07)}
+.gym-track .gt-ic{font-size:22px}
+.gym-track h4{margin:6px 0 4px;font-size:15.5px;font-weight:900}
+.gym-track p{margin:0;font-size:12.5px;line-height:1.65;color:#5b4356}
+.gym-track .gt-tag{display:inline-block;background:rgba(255,255,255,.55);border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800;margin-top:8px}
+.gym-track.on{outline:3px solid #D95F38;outline-offset:-3px}
+.gt-home{background:#FFE3D9}.gt-gym{background:#E4D9F5}.gt-strength{background:#D9EAD3}
+.gt-cardio{background:#D3E6F5}.gt-core{background:#FBE3EE}.gt-mobility{background:#FFF0C9}
+.gym-frow{display:flex;gap:8px;align-items:center;padding:2px 2px 10px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.gym-frow::-webkit-scrollbar{display:none}
+.gym-flabel{flex:0 0 auto;font-size:12.5px;font-weight:900;color:#8A7A8F}
+.gym-chip{flex:0 0 auto;border:2px solid #EBDCCB;background:#FFFDF9;color:#4A3260;font-family:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:99px;cursor:pointer}
+.gym-chip.on{background:#D95F38;border-color:#D95F38;color:#fff}
+.gym-sched{background:#FFFDF9;border-radius:18px;padding:6px 14px;box-shadow:0 3px 14px rgba(61,44,78,.08);margin-bottom:6px}
+.gym-sched table{width:100%;border-collapse:collapse;font-size:13.5px}
+.gym-sched th{text-align:right;padding:9px 4px;color:#C7512F;font-size:13px;border-bottom:2px solid #F3E4D4}
+.gym-sched td{padding:9px 4px;border-top:1px solid #F7EBDD;line-height:1.7;color:#46334D;vertical-align:top}
+.gym-list{display:grid;grid-template-columns:1fr;gap:10px}
+.gym-ex{background:#FFFDF9;border:none;text-align:right;font-family:inherit;cursor:pointer;border-radius:18px;padding:13px 15px;box-shadow:0 3px 12px rgba(61,44,78,.07);display:flex;gap:12px;align-items:center;width:100%;color:var(--ink)}
+.gym-ex .ge-fig{flex:none;width:74px;height:56px;border-radius:12px;background:linear-gradient(160deg,#F6E3D3,#EFD7C4);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gym-ex b{font-size:15.5px;font-weight:900;display:block;line-height:1.5}
+.gym-ex small{font-size:12.5px;color:#8A7A8F;line-height:1.6;display:block}
+.gym-ex .ge-done{margin-inline-start:auto;flex:none;background:#2E9E7B;color:#fff;font-size:11.5px;font-weight:900;padding:3px 10px;border-radius:99px}
+.gym-card{background:#FFFDF9;border-radius:20px;padding:17px;box-shadow:0 3px 14px rgba(61,44,78,.08);border-top:6px solid #D95F38;margin-top:14px}
+.gym-card h4{margin:0 0 2px;font-size:18px;font-weight:900;color:var(--ink)}
+.gym-card .gc-sub{font-size:12.5px;color:#8A7A8F;margin-bottom:10px}
+.gym-fig{background:linear-gradient(160deg,#F6E3D3,#EFD7C4);border-radius:14px;min-height:128px;display:flex;align-items:center;justify-content:center;padding:8px}
+.gym-meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.gym-meta span{background:#FAF2E9;border:1px solid #ECD9C8;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:700;color:#46334D}
+.gym-card ol{margin:6px 0;padding-inline-start:20px;line-height:1.95;font-size:14.5px;color:#46334D}
+.gym-note{font-size:13.5px;line-height:1.9;background:#FAF2E9;border-radius:12px;padding:11px 13px;margin-top:10px;color:#46334D}
+.gym-note b{color:#C24B3A}
+.gym-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.gym-donebtn{background:linear-gradient(135deg,#2E9E7B,#1F7A5E);color:#fff;border:none;font-family:inherit;font-size:14.5px;font-weight:900;padding:11px 22px;border-radius:99px;cursor:pointer}
+.gym-donebtn.done{background:#E7F3EE;color:#1F7A5E}
+.gym-timerbtn{background:linear-gradient(135deg,#D95F38,#B44A28);color:#fff;border:none;font-family:inherit;font-size:14.5px;font-weight:900;padding:11px 22px;border-radius:99px;cursor:pointer}
+.gym-disc{background:#37254A;color:#FFF6EC;border-radius:18px;padding:15px 17px;font-size:13.5px;line-height:1.95;margin-top:16px}
+.gym-disc b{color:#F2B25C}
+.gym-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:none;cursor:pointer;font-family:inherit;margin:0 0 10px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#8A3B2E,#6B2D3B);color:#FFF6EC;box-shadow:0 12px 24px -14px rgba(107,45,59,.65)}
+.gym-entry .ne-ic{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.gym-entry b{font-size:16.5px;font-weight:900;display:block}
+.gym-entry small{font-size:12.5px;opacity:.9;line-height:1.6;display:block}
+.gym-entry .ne-arr{margin-inline-start:auto;font-size:22px;flex:none}
+.gym-empty{background:#FFFDF9;border-radius:16px;padding:16px;font-size:14px;line-height:1.9;color:#46334D;text-align:center}
+html[data-theme="dark"] .gym-honest{background:#33291A;border-color:#6B5320;color:#F0DFC0}
+html[data-theme="dark"] .gym-chip{background:#2A211A;border-color:#3E322A;color:#E4CDF5}
+html[data-theme="dark"] .gym-chip.on{background:#D95F38;border-color:#D95F38;color:#fff}
+html[data-theme="dark"] .gym-sched,html[data-theme="dark"] .gym-ex,html[data-theme="dark"] .gym-card,html[data-theme="dark"] .gym-empty{background:#2A211A}
+html[data-theme="dark"] .gym-sched td,html[data-theme="dark"] .gym-card ol,html[data-theme="dark"] .gym-note{color:#E8DCCB}
+html[data-theme="dark"] .gym-note{background:#3A2C1E}
+html[data-theme="dark"] .gym-meta span{background:#3A2C1E;border-color:#4A3826;color:#E8DCCB}
+html[data-theme="dark"] .gym-track{color:#F3E7D8}
+html[data-theme="dark"] .gym-track p{color:#D8C4B2}
+html[data-theme="dark"] .gt-home{background:#4A2E24}html[data-theme="dark"] .gt-gym{background:#352A4A}
+html[data-theme="dark"] .gt-strength{background:#2A3D28}html[data-theme="dark"] .gt-cardio{background:#26384A}
+html[data-theme="dark"] .gt-core{background:#452A38}html[data-theme="dark"] .gt-mobility{background:#453A20}
+@media (min-width:1024px){
+  #page-gym.on{display:block}
+  .gym-tracks{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .gym-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .gym-hero{padding:26px 30px}.gym-hero h2{font-size:28px}
+}
+@media (min-width:1700px){ .gym-list{grid-template-columns:repeat(3,minmax(0,1fr))} }
+</style>
+<script id="gym-section-js">
+/* ===== تمرينات الجيم: ٦ مسارات × ٦ تمرينات، بيانات ثابتة، رسوم SVG أصلية ===== */
+var GYM_TRACKS=[
+ {id:'home',ic:'🏠',name:'مبتدئ في البيت',desc:'بلا أدوات، حركات بسيطة آمنة للبداية',tag:'٢٠ دقيقة · ٣ أيام',
+  weeks:[['السبت والاثنين والأربعاء: جسم كامل خفيف ٢٠ دقيقة','بقية الأيام: مشي هادي أو راحة'],
+         ['نفس الأيام، وزوّد مجموعة واحدة لكل تمرين','مشي ١٥ دقيقة في يومين من أيام الراحة'],
+         ['نفس الأيام، وقلّل الراحة بين المجموعات شوية','أضف ٥ دقائق كور في آخر جلسة'],
+         ['جسم كامل ٢٥ دقيقة بنفس التمرينات','راجع قياساتك وهدومك، وكمّل المسار اللي بعده لو جاهز']]},
+ {id:'gym',ic:'🏋️',name:'جيم أساسي',desc:'أجهزة ودامبل بخطوات واضحة للمبتدئ',tag:'٤٥ دقيقة · ٣ أيام',
+  weeks:[['٣ أيام: صدر وظهر ورجلين بأوزان خفيفة تتعلم بيها الحركة','سخّن ٥ دقائق مشاية قبل كل جلسة'],
+         ['نفس الأيام، وزوّد الوزن حاجة بسيطة لو آخر مجموعة سهلة','مشي ١٠ دقائق بعد الجلسة'],
+         ['٣ أيام بنفس التقسيمة، ومجموعة إضافية للتمرين الأول','يوم مشي طويل في الراحة'],
+         ['نفس الجدول، وجرّب تزوّد تكرارين في كل مجموعة','راجع أوزانك وسجّلها عندك، وكمّل بثبات']]},
+ {id:'strength',ic:'💪',name:'مقاومة وقوة',desc:'عضلات أقوى تحافظ على جسمك أثناء النزول',tag:'٣٠–٤٥ دقيقة',
+  weeks:[['يومان: قرفصاء وضغط وسحب بوزن الجسم أو دامبل خفيف','يوم مشي بينهما'],
+         ['يومان، ومجموعة إضافية لكل تمرين','أضف حمل المزارع آخر الجلسة'],
+         ['٣ أيام خفيفة بتوزيع عضلات مختلف كل يوم','راحة كاملة يومين في الأسبوع'],
+         ['نفس الأيام، وتدرّج بسيط في الوزن أو التكرار','أسبوع أخف لو حسّيت بإجهاد متراكم']]},
+ {id:'cardio',ic:'🚶',name:'كارديو مشي وجري',desc:'مشي متدرج وجرعات جري خفيفة اختيارية',tag:'يوميًا بجرعتك',
+  weeks:[['مشي ٢٠ دقيقة أغلب الأيام بوتيرة تقدر تتكلم فيها','مشي ١٠ دقائق بعد أكبر وجبة'],
+         ['مشي ٢٥ دقيقة، ويوم واحد فيه ميل خفيف','جرعات أسرع دقيقة وهدوء دقيقتين، ٥ مرات'],
+         ['مشي ٣٠ دقيقة أغلب الأيام','لو جاهز: جرعات جري خفيفة ٣٠ ثانية بين المشي'],
+         ['مشي ٣٠–٤٠ دقيقة، ويوم أطول في الأسبوع','ثبّت العادة، والسرعة تيجي لوحدها']]},
+ {id:'core',ic:'🎯',name:'بطن وكور',desc:'قوة وثبات للجذع — مش إذابة موضعية',tag:'١٠ دقائق',
+  weeks:[['٣ مرات: بلانك ركب وديد بج وتنفس وشد بطن','كل تمرين ٣٠ ثانية وراحة بينهم'],
+         ['٣ مرات، وزوّد ١٠ ثوانٍ لكل تمرين','أضف لمس الكعب'],
+         ['٤ مرات قصيرة ١٠ دقائق','جرّب بلانك كامل لو ركبك وظهرك مرتاحين'],
+         ['٤ مرات بنفس التمرينات بثبات أطول','الكور أقوى يعني وقفة أحسن وظهر أريح']]},
+ {id:'mobility',ic:'🧘',name:'مرونة واستشفاء',desc:'إطالات وتنفس لأيام الراحة',tag:'١٥ دقيقة',
+  weeks:[['٣ مرات: إطالات هادية وتنفس عميق','بعد المشي أو قبل النوم'],
+         ['٤ مرات، وثبات أطول في كل إطالة','ركّز على الورك والصدر'],
+         ['يوميًا ١٠ دقائق لو تقدر','حركة بطيئة ومن غير شد عنيف'],
+         ['ثبّت الروتين، ولاحظ فرق مرونتك','الاستشفاء جزء من البرنامج مش كسل']]}
+];
+/* [الاسم، المسار، المستوى b/m، المكان home/gym/both، الدقائق، الأدوات none/light/gym، العضلة، الجرعة، الرسمة، الخطوات، الغلطة، البديل] */
+var GYM_EX=[
+['قرفصاء الكرسي','home','b','home',8,'none','رجلين وجذع','مجموعتين × ٨–١٢ مرة','squat',['قف قدام كرسي ثابت، رجليك بعرض كتفك.','انزل ببطء كأنك هتقعد، ولامس الكرسي لمسة خفيفة.','اطلع وانت بتزفر، وشد بطنك خفيف.'],'ركبك تدخل لجوه — خليها في اتجاه صوابع رجليك.','امسك ضهر الكرسي أو قلّل عمق النزول.'],
+['ضغط على الحيطة','home','b','home',6,'none','صدر ودراعين','مجموعتين × ١٠–١٥ مرة','push',['قف قدام حيطة وحط كفوفك عليها بعرض كتفك.','قرّب جسمك للحيطة بثني كوعك ببطء.','ادفع ورجع لمكانك وانت بتزفر.'],'جسمك يتني من وسطه — خليه خط مستقيم.','قرّب رجليك من الحيطة أكتر.'],
+['جسر المؤخرة','home','b','home',7,'none','مؤخرة وظهر سفلي','مجموعتين × ١٠–١٢ مرة','bridge',['نام على ضهرك وركبك متنية وقدمك على الأرض.','ارفع وسطك لفوق وشد المؤخرة ثانية.','انزل ببطء من غير ما تلمس الأرض بقوة.'],'ترفع بضهرك — الدفع من كعبك والمؤخرة.','قلّل ارتفاع الرفع.'],
+['مشي في المكان','home','b','home',10,'none','قلب ورجلين','١٠ دقائق بوتيرة هادية','march',['امشِ في مكانك وحرّك دراعك طبيعي.','ارفع ركبك لمستوى مريح من غير قفز.','زوّد السرعة شوية كل دقيقتين لو مرتاح.'],'تحبس نفسك — اتكلم جملة قصيرة وانت ماشي.','قلّل ارتفاع الركبة والسرعة.'],
+['خطوة جانبية','home','b','home',6,'none','ورك ورجلين','مجموعتين × ٨ خطوات لكل جهة','side',['قف ورجليك قريبة، واخطِ خطوة واسعة لليمين.','انزل نزلة صغيرة ورجع لمكانك.','كرر للجهة التانية بنفس الهدوء.'],'جسمك يميل لقدام — صدرك مفتوح وبطنك مشدودة.','خطوة أصغر ومن غير نزول.'],
+['رفع ركبة واقف','home','m','home',6,'none','بطن وورك','مجموعتين × ٨ لكل رجل','knee',['قف ثابت وامسك كرسي لو محتاج توازن.','ارفع ركبتك لحد وسطك ببطء.','انزل وبدّل الرجل من غير ما تهتز.'],'تتمايل بضهرك — الحركة من الورك بس.','ارفع الركبة أقل وامسك الكرسي.'],
+['ضغط صدر جهاز','gym','b','gym',10,'gym','صدر ودراعين','٣ مجموعات × ٨–١٢ مرة','push',['ظبّط الكرسي بحيث المقبض عند مستوى صدرك.','ادفع لقدام وانت بتزفر من غير ما تقفل كوعك.','رجّع ببطء لحد ما تحس بشد خفيف.'],'وزن تقيل يخليك تزق بكتفك — خفف الوزن.','وزن أخف وتكرارات أقل.'],
+['سحب ظهر جهاز','gym','b','gym',10,'gym','ظهر ودراعين','٣ مجموعات × ٨–١٢ مرة','pull',['اقعد وصدرك لازق في المسند.','اسحب المقبض ناحيتك وكوعك لورا.','رجّع ببطء وانت بتاخد شهيق.'],'تشد برقبتك — كتفك بعيد عن ودنك.','وزن أخف ومدى حركة أقصر.'],
+['دفع رجلين جهاز','gym','b','gym',10,'gym','رجلين','٣ مجموعات × ١٠–١٢ مرة','squat',['حط قدمك على المنصة بعرض كتفك.','ادفع وانت بتزفر من غير قفل الركبة.','انزل ببطء لحد زاوية مريحة.'],'ركبك تدخل لجوه — وسّع قدمك شوية.','وزن أخف ونزول أقل.'],
+['مشاية ميل خفيف','gym','b','gym',15,'gym','قلب ورجلين','١٥ دقيقة ميل بسيط','walk',['ابدأ سرعة هادية ٣ دقائق تسخين.','ارفع الميل درجة بسيطة وامشِ بثبات.','قلّل السرعة آخر دقيقتين تهدئة.'],'تمسك الدرابزين طول الوقت — خفف الميل.','من غير ميل خالص.'],
+['دامبل كتف','gym','m','gym',8,'light','كتف ودراعين','مجموعتين × ٨–١٠ مرات','press',['امسك دامبل خفيف عند مستوى كتفك.','ارفع لفوق وانت بتزفر من غير تقويس ضهرك.','انزل ببطء لمستوى الودن.'],'وزن تقيل يقوّس ضهرك — خفف فورًا.','ارفع دراع واحدة كل مرة.'],
+['بايسبس دامبل','gym','b','gym',7,'light','دراعين','مجموعتين × ١٠–١٢ مرة','curl',['قف وكوعك لازق في جنبك.','ارفع الدامبل ناحية كتفك ببطء.','انزل للآخر من غير ما ترمي الوزن.'],'جسمك يتمايل — ثبّت وسطك وخفف الوزن.','اقعد على كرسي وانت بتعملها.'],
+['قرفصاء بوزن الجسم','strength','m','both',8,'none','رجلين وجذع','٣ مجموعات × ١٠–١٥ مرة','squat',['رجليك بعرض كتفك وصوابعك لبره سنة.','انزل كأنك هتقعد على كرسي وهمي.','اطلع من كعبك وانت بتزفر.'],'كعبك يترفع — وزّع وزنك على قدمك كلها.','قرفصاء الكرسي من مسار البيت.'],
+['ضغط مائل','strength','m','both',7,'none','صدر ودراعين','٣ مجموعات × ٦–١٢ مرة','push',['حط إيدك على كنبة أو ترابيزة ثابتة.','انزل بصدرك ناحية السطح ببطء.','ادفع ورجع وانت بتزفر.'],'وسطك يقع لتحت — شد بطنك ومؤخرتك.','سطح أعلى زي الحيطة.'],
+['سحب دامبل منحني','strength','m','both',8,'light','ظهر ودراعين','٣ مجموعات × ٨–١٠ لكل جهة','row',['ميل لقدام بضهر مستقيم وامسك دامبل.','اسحب كوعك لورا ناحية وسطك.','انزل ببطء وكرر، ثم بدّل الجهة.'],'ضهرك يقوّس — قلّل الميل والوزن.','اسند ركبتك وإيدك على كرسي.'],
+['روماني دامبل','strength','m','both',8,'light','خلفية فخذ ومؤخرة','٣ مجموعات × ٨–١٠ مرات','hinge',['امسك دامبل قدام فخذك وركبك مرنة سنة.','ادفع وسطك لورا وانزل بالدامبل جنب رجلك.','اطلع بشد المؤخرة وانت بتزفر.'],'تنزل بضهرك — الحركة من الوسط لورا.','من غير وزن خالص الأول.'],
+['لانج ثابت','strength','m','both',8,'none','رجلين وتوازن','مجموعتين × ٦–٨ لكل رجل','lunge',['اخطِ خطوة لقدام وثبّت مكانك.','انزل ببطء لحد ما ركبتك الخلفية تقرب من الأرض.','اطلع وبدّل الرجل بعد ما تخلص الجهة.'],'ركبتك الأمامية تعدي صوابعك بكتير — وسّع الخطوة.','امسك حيطة أو كرسي للتوازن.'],
+['حمل المزارع','strength','m','both',6,'light','قبضة وجذع ودراعين','٣ جولات × ٣٠–٤٥ ثانية','carry',['امسك دامبل في كل إيد جنب جسمك.','امشِ ببطء وضهرك مستقيم وكتفك لتحت.','قف قبل ما قبضتك تفلت، وريّح.'],'تميل لجهة — وزن أخف ومشي أبطأ.','وزن أخف ومسافة أقصر.'],
+['مشي سريع','cardio','b','both',20,'none','قلب ورجلين','٢٠ دقيقة بوتيرة نشيطة','walk',['سخّن ٣ دقائق مشي هادي.','زوّد سرعتك لحد ما تنفسك يزيد وتقدر تتكلم جمل قصيرة.','هدّي آخر ٣ دقائق.'],'تبدأ سريع على طول — التسخين بيحمي مفاصلك.','مشي هادي أطول بدل السريع.'],
+['مشي بعد الأكل','cardio','b','both',10,'none','هضم وحركة خفيفة','١٠ دقائق هادية بعد الوجبة','walk',['بعد أكبر وجبة، قوم امشِ بهدوء.','وتيرة مريحة من غير لهاث.','ارجع وكمل يومك عادي.'],'تمشي بسرعة وتتعب معدتك — ده مشي هادي.','٥ دقائق بس في الأول.'],
+['دراجة ثابتة','cardio','b','gym',15,'gym','قلب ورجلين','١٥ دقيقة مقاومة خفيفة','bike',['ظبّط الكرسي بحيث ركبتك مرنة سنة تحت.','بدّل بوتيرة ثابتة تقدر تتكلم فيها.','قلّل المقاومة آخر دقيقتين.'],'مقاومة تقيلة ترهق ركبك — خففها.','وقت أقصر ومقاومة أقل.'],
+['جرعات أسرع','cardio','m','both',18,'none','قلب ولياقة','دقيقة أسرع ودقيقتين هادي × ٥','run',['سخّن مشي هادي ٥ دقائق.','زوّد سرعتك دقيقة، ثم هدّي دقيقتين.','كرر ٥ مرات وهدّي في الآخر.'],'تخلي الدقيقة سباق — أسرع سنة بس.','جرعات ٣٠ ثانية بس.'],
+['صعود درج','cardio','m','both',10,'none','رجلين وقلب','٥ طلعات بهدوء مع راحة','stairs',['اطلع الدرج خطوة خطوة وامسك الدرابزين لو محتاج.','انزل بهدوء وريّح بين الطلعات.','زوّد طلعة واحدة كل أسبوع لو مرتاح.'],'تنزل جري — النزول أخطر على الركبة.','طلعة واحدة وراحة أطول.'],
+['جري خفيف متقطع','cardio','m','both',20,'none','قلب ولياقة','٣٠ ثانية جري خفيف ودقيقتين مشي × ٦','run',['سخّن مشي ٥ دقائق.','اجرِ خفيف ٣٠ ثانية ثم امشِ دقيقتين.','كرر وهدّي مشي في الآخر.'],'تجري بسرعة من أول مرة — ده جري خفيف جدًا.','اكتفِ بجرعات أسرع مشي.'],
+['بلانك ركب','core','b','home',5,'none','بطن وجذع','٣ جولات × ٢٠–٣٠ ثانية','plank',['اسند على ساعدك وركبك على الأرض.','جسمك خط مستقيم من راسك لركبك.','شد بطنك واتنفس طبيعي.'],'وسطك يقع أو يطلع — ظبّط خط جسمك.','جولات ١٠ ثوانٍ بس.'],
+['ديد بج','core','b','home',6,'none','بطن عميق وثبات','مجموعتين × ٦ لكل جهة','deadbug',['نام على ضهرك وارفع دراعك ورجلك لفوق.','نزّل دراع ورجل عكس بعض ببطء.','ارجع وبدّل، وضهرك لازق في الأرض.'],'ضهرك يقوّس عن الأرض — قلّل مدى النزول.','نزّل الرجل بس من غير الدراع.'],
+['جسر جانبي ركب','core','m','home',6,'none','جوانب البطن','مجموعتين × ١٥–٢٥ ثانية لكل جهة','sideplank',['نام على جنبك واسند على ساعدك وركبك متنية.','ارفع وسطك لحد ما جسمك يستقيم.','ثبّت واتنفس، ثم بدّل الجهة.'],'كتفك يغوص — ادفع الأرض بساعدك.','ثبات ١٠ ثوانٍ بس.'],
+['لمس الكعب','core','b','home',5,'none','جوانب البطن','مجموعتين × ٨ لكل جهة','heel',['نام وركبك متنية وقدمك على الأرض.','ارفع كتفك سنة ومد إيدك ناحية كعبك.','ارجع وبدّل الجهة ببطء.'],'تشد رقبتك بإيدك — الحركة من جذعك.','مدى حركة أصغر.'],
+['تنفس وشد بطن','core','b','home',5,'none','بطن عميق وتنفس','٥ دقائق تنفس هادي','breath',['نام أو اقعد وضهرك مستقيم.','خد شهيق من مناخيرك وبطنك تطلع.','ازفر ببطء وشد بطنك خفيف كأنك بتقفل سوستة.'],'تحبس نفسك — التنفس مستمر وهادي.','اقعد على كرسي بدل النوم.'],
+['بلانك كامل','core','m','home',6,'none','بطن وجذع وكتف','٣ جولات × ٢٠–٤٠ ثانية','plank',['اسند على ساعدك وصوابع قدمك.','جسمك خط مستقيم وشد بطنك ومؤخرتك.','اتنفس طبيعي ووقف قبل ما شكلك يبوظ.'],'وسطك يقع — ارجع لبلانك الركب.','بلانك ركب من نفس المسار.'],
+['إطالة صدر الباب','mobility','b','home',5,'none','صدر وكتف','٣٠ ثانية × مرتين','stretch',['حط ساعدك على إطار باب وكوعك عند كتفك.','اخطِ خطوة صغيرة لقدام لحد شد خفيف.','ثبّت واتنفس، ثم بدّل الجهة.'],'شد عنيف أو ألم — الشد خفيف بس.','خطوة أصغر.'],
+['قطة وبقرة','mobility','b','home',6,'none','ضهر ورقبة','٨ مرات ببطء مع التنفس','catcow',['على إيدك وركبك وضهرك مستوي.','قوّس ضهرك لفوق وانت بتزفر.','انزل ببطنك لتحت وانت بتاخد شهيق.'],'حركة سريعة — كل مرة مع نَفَس كامل.','مدى حركة أصغر.'],
+['إطالة خلفية الفخذ','mobility','b','home',6,'none','خلفية فخذ وسمانة','٣٠ ثانية لكل رجل','stretch',['حط كعبك على الأرض قدامك ورجلك مفرودة.','ميل من وسطك لقدام بضهر مستقيم.','ثبّت عند شد خفيف وبدّل الرجل.'],'تقوّس ضهرك — الميل من الوسط.','اثنِ ركبتك سنة.'],
+['فتح الورك','mobility','m','home',7,'none','ورك ومؤخرة','٣٠ ثانية لكل جهة','hip',['اقعد وحط كاحل على ركبة الرجل التانية.','قرّب الرجل ناحيتك لحد شد خفيف في المؤخرة.','ثبّت واتنفس ثم بدّل.'],'تشد بقوة — الشد إحساس خفيف بس.','ابعد الرجل عنك أكتر.'],
+['دوران الكتف','mobility','b','both',4,'none','كتف ورقبة','١٠ دورات لكل اتجاه','shoulder',['قف ودراعك جنب جسمك.','لف كتفك دواير كبيرة ببطء لورا.','اعكس الاتجاه بعد ١٠ مرات.'],'ترفع كتفك لودنك — خليه نازل ومرتاح.','دواير أصغر.'],
+['تنفس عميق واسترخاء','mobility','b','home',8,'none','تنفس واستشفاء','٥–٨ دقائق قبل النوم','breath',['نام أو اقعد في مكان هادي.','شهيق ٤ عدّات من مناخيرك.','زفير ٦ عدّات ببطء، وكرر.'],'تتنفس بسرعة — الزفير أطول من الشهيق.','٣ دقائق بس في الأول.']
+];
+var gymTrack='home', gymSel=null, gymDone={};
+var gymF={level:'all',place:'all',mins:'all',tools:'all'};
+function gymIcon(s){return '<svg width="'+(s||24)+'" height="'+(s||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>';}
+function gymFig(pose,big){
+  var w=big?170:74, h=big?112:56, ink='#4A2545', acc='#E4572E', wood='#B08968';
+  var head='<circle cx="70" cy="16" r="9" fill="'+ink+'"/>';
+  var body='', extra='';
+  function limb(d,c){return '<path d="'+d+'" stroke="'+(c||ink)+'" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';}
+  if(pose==='squat'){extra='<rect x="98" y="52" width="38" height="7" rx="3" fill="'+wood+'"/><rect x="128" y="59" width="6" height="34" fill="'+wood+'"/><rect x="101" y="59" width="6" height="34" fill="'+wood+'"/>';body=head+limb('M70 25 L78 52 L102 52',acc)+limb('M78 52 L72 80 L70 94')+limb('M72 34 L44 46',acc);}
+  else if(pose==='push'){extra='<rect x="118" y="8" width="7" height="88" rx="3" fill="'+wood+'"/>';body='<circle cx="48" cy="26" r="9" fill="'+ink+'"/>'+limb('M52 34 L34 74 L28 94')+limb('M54 38 L92 34 L118 30',acc);}
+  else if(pose==='bridge'){body='<circle cx="34" cy="78" r="9" fill="'+ink+'"/>'+limb('M42 82 L78 58 L104 58',acc)+limb('M104 58 L108 84 L112 94')+limb('M46 86 L66 92',acc);}
+  else if(pose==='plank'||pose==='sideplank'){body='<circle cx="36" cy="52" r="9" fill="'+ink+'"/>'+limb('M44 58 L92 66 L124 88',acc)+limb('M46 60 L42 86 L58 88');}
+  else if(pose==='deadbug'||pose==='heel'){body='<circle cx="30" cy="80" r="9" fill="'+ink+'"/>'+limb('M38 84 L78 84',acc)+limb('M78 84 L96 58 L118 62')+limb('M44 82 L52 54',acc);}
+  else if(pose==='press'||pose==='curl'){body=head+limb('M70 25 L70 58',acc)+limb('M70 58 L62 94')+limb('M70 58 L80 94')+limb(pose==='press'?'M70 32 L48 12 M70 32 L94 12':'M70 32 L50 52 L58 34 M70 32 L92 52 L84 34',acc)+'<circle cx="46" cy="10" r="6" fill="'+wood+'"/><circle cx="96" cy="10" r="6" fill="'+wood+'"/>';}
+  else if(pose==='pull'||pose==='row'){extra='<rect x="120" y="20" width="16" height="60" rx="4" fill="'+wood+'"/>';body='<circle cx="52" cy="24" r="9" fill="'+ink+'"/>'+limb('M56 32 L66 58 L60 94',acc)+limb('M66 58 L84 94')+limb('M58 38 L96 42 L120 42',acc);}
+  else if(pose==='hinge'){body='<circle cx="52" cy="22" r="9" fill="'+ink+'"/>'+limb('M56 30 L84 48',acc)+limb('M84 48 L80 94')+limb('M84 48 L96 94')+limb('M60 36 L78 72',acc)+'<circle cx="80" cy="78" r="7" fill="'+wood+'"/>';}
+  else if(pose==='lunge'){body=head+limb('M70 25 L70 54',acc)+limb('M70 54 L48 76 L46 94')+limb('M70 54 L98 72 L112 94')+limb('M70 34 L48 48',acc);}
+  else if(pose==='carry'){body=head+limb('M70 25 L70 56',acc)+limb('M70 56 L58 94')+limb('M70 56 L84 90')+limb('M70 32 L50 58 M70 32 L92 58',acc)+'<rect x="42" y="58" width="14" height="18" rx="3" fill="'+wood+'"/><rect x="86" y="58" width="14" height="18" rx="3" fill="'+wood+'"/>';}
+  else if(pose==='bike'){extra='<circle cx="48" cy="82" r="16" fill="none" stroke="'+wood+'" stroke-width="5"/><circle cx="104" cy="82" r="16" fill="none" stroke="'+wood+'" stroke-width="5"/>';body='<circle cx="66" cy="20" r="9" fill="'+ink+'"/>'+limb('M68 29 L78 52',acc)+limb('M78 52 L62 78')+limb('M78 52 L96 70')+limb('M70 36 L98 44',acc);}
+  else if(pose==='stairs'){extra='<path d="M20 94 H56 V76 H86 V58 H124" stroke="'+wood+'" stroke-width="6" fill="none"/>';body='<circle cx="62" cy="18" r="9" fill="'+ink+'"/>'+limb('M64 27 L68 52',acc)+limb('M68 52 L88 56 L90 74')+limb('M68 52 L56 74 L54 92')+limb('M66 34 L90 42',acc);}
+  else if(pose==='catcow'){body='<circle cx="38" cy="46" r="9" fill="'+ink+'"/>'+limb('M46 50 Q76 34 104 52',acc)+limb('M50 52 L48 88')+limb('M102 52 L106 88');}
+  else if(pose==='breath'){body='<circle cx="70" cy="20" r="10" fill="'+ink+'"/>'+limb('M70 30 L70 56',acc)+limb('M70 56 L48 84 L92 84 L70 56')+limb('M70 38 L46 54 M70 38 L96 54',acc)+'<path d="M34 24 q6-8 12 0 M96 24 q6-8 12 0" stroke="'+acc+'" stroke-width="3" fill="none" stroke-linecap="round"/>';}
+  else if(pose==='stretch'||pose==='hip'||pose==='shoulder'){body=head+limb('M70 25 L70 56',acc)+limb('M70 56 L56 94')+limb('M70 56 L88 90')+limb('M70 32 L40 20 M70 32 L102 44',acc);}
+  else{body=head+limb('M70 25 L70 54',acc)+limb('M70 54 L52 76 L48 94')+limb('M70 54 L92 70 L104 90')+limb('M70 34 L46 52 M70 34 L96 46',acc);}
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 142 100" role="img" aria-label="رسمة توضيحية للتمرين">'+extra+body+'</svg>';
+}
+function gymTrackName(id){var t=GYM_TRACKS.filter(function(x){return x.id===id;})[0];return t?t.name:id;}
+function gymLevelName(l){return l==='b'?'مبتدئ':'متوسط';}
+function gymPlaceName(p){return p==='home'?'في البيت':(p==='gym'?'في الجيم':'بيت أو جيم');}
+function gymToolsName(t){return t==='none'?'بلا أدوات':(t==='light'?'دامبل خفيف':'أجهزة جيم');}
+function gymFiltered(){
+  return GYM_EX.map(function(e,i){return {e:e,i:i};}).filter(function(x){
+    var e=x.e;
+    if(e[1]!==gymTrack) return false;
+    if(gymF.level!=='all'&&e[2]!==gymF.level) return false;
+    if(gymF.place!=='all'&&e[3]!==gymF.place&&e[3]!=='both') return false;
+    if(gymF.mins!=='all'&&e[4]>+gymF.mins) return false;
+    if(gymF.tools!=='all'&&e[5]!==gymF.tools) return false;
+    return true;
+  });
+}
+function gymChipRow(label,key,opts){
+  return '<div class="gym-frow"><span class="gym-flabel">'+label+'</span>'
+    +opts.map(function(o){return '<button type="button" class="gym-chip'+(gymF[key]===o[0]?' on':'')+'" data-gymf="'+key+':'+o[0]+'">'+o[1]+'</button>';}).join('')
+    +'</div>';
+}
+function renderGym(){
+  var el=document.getElementById('page-gym'); if(!el) return;
+  var track=GYM_TRACKS.filter(function(t){return t.id===gymTrack;})[0];
+  var h='<div class="gym-hero"><h2>تمريناتي — أكل وتمرين في مكان واحد</h2>'
+    +'<p>مسارات تمرين متدرجة للبيت والجيم، مربوطة ببرنامجك الـ١٢ أسبوعًا ومؤقّتاتك. اختر مسارك وامشِ خطوة خطوة.</p></div>';
+  h+='<div class="gym-honest"><b>الحقيقة أولًا:</b> مفيش تمرين بيذيب دهون البطن لوحدها. تمارين البطن تقوّي عضلات الكور وتحسّن وقفتك، والبطن بيستجيب للنظام الكلي: أكل بنظام الطبق + حركة منتظمة + نوم مضبوط.</div>';
+  h+='<h3 class="gym-h3">اختر مسارك</h3><div class="gym-tracks">'
+    +GYM_TRACKS.map(function(t){
+      return '<button type="button" class="gym-track gt-'+t.id+(gymTrack===t.id?' on':'')+'" data-gymtrack="'+t.id+'">'
+        +'<span class="gt-ic">'+t.ic+'</span><h4>'+t.name+'</h4><p>'+t.desc+'</p>'
+        +'<span class="gt-tag">'+t.tag+'</span></button>';
+    }).join('')+'</div>';
+  h+='<h3 class="gym-h3">جدول ٤ أسابيع — '+track.name+'</h3><div class="gym-sched"><table>'
+    +'<tr><th>الأسبوع</th><th>التمرين</th><th>الحركة اليومية</th></tr>'
+    +track.weeks.map(function(w,i){
+      return '<tr><td><b>'+['الأول','الثاني','الثالث','الرابع'][i]+'</b></td><td>'+w[0]+'</td><td>'+w[1]+'</td></tr>';
+    }).join('')+'</table></div>';
+  h+='<h3 class="gym-h3">تمرينات المسار</h3>';
+  h+=gymChipRow('المستوى','level',[['all','الكل'],['b','مبتدئ'],['m','متوسط']]);
+  h+=gymChipRow('المكان','place',[['all','الكل'],['home','البيت'],['gym','الجيم']]);
+  h+=gymChipRow('المدة','mins',[['all','الكل'],['6','حتى ٦ دقائق'],['10','حتى ١٠ دقائق'],['20','حتى ٢٠ دقيقة']]);
+  h+=gymChipRow('الأدوات','tools',[['all','الكل'],['none','بلا أدوات'],['light','دامبل خفيف'],['gym','أجهزة جيم']]);
+  var list=gymFiltered();
+  if(!list.length){
+    h+='<div class="gym-empty">مفيش تمرينات مطابقة للفلاتر دي في المسار ده — جرّب تخفف فلتر أو بدّل المسار.</div>';
+  }else{
+    h+='<div class="gym-list">'+list.map(function(x){
+      var e=x.e;
+      return '<button type="button" class="gym-ex" data-gymex="'+x.i+'">'
+        +'<span class="ge-fig">'+gymFig(e[8],false)+'</span>'
+        +'<span><b>'+e[0]+'</b><small>'+e[6]+' · '+e[7]+'</small>'
+        +'<small>'+gymLevelName(e[2])+' · '+gymPlaceName(e[3])+' · '+gymToolsName(e[5])+'</small></span>'
+        +(gymDone[x.i]?'<span class="ge-done">خلصت ✓</span>':'')
+        +'</button>';
+    }).join('')+'</div>';
+  }
+  if(gymSel!==null && GYM_EX[gymSel] && GYM_EX[gymSel][1]===gymTrack){
+    var e=GYM_EX[gymSel];
+    h+='<article class="gym-card" id="gymCard"><h4>'+e[0]+'</h4>'
+      +'<div class="gc-sub">'+gymTrackName(e[1])+' · '+e[6]+'</div>'
+      +'<div class="gym-fig">'+gymFig(e[8],true)+'</div>'
+      +'<div class="gym-meta"><span>⏱ '+e[7]+'</span><span>'+gymLevelName(e[2])+'</span><span>'+gymPlaceName(e[3])+'</span><span>'+gymToolsName(e[5])+'</span><span>نحو '+e[4]+' دقائق</span></div>'
+      +'<ol>'+e[9].map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>'
+      +'<div class="gym-note"><b>تنفس:</b> زفير مع المجهود وشهيق مع الرجوع، من غير ما تحبس نفسك.<br>'
+      +'<b>غلطة شائعة:</b> '+e[10]+'<br><b>بديل أسهل:</b> '+e[11]+'<br>'
+      +'<b>قف فورًا</b> لو حسّيت بألم حاد أو دوخة أو ضيق نفس.</div>'
+      +'<div class="gym-actions">'
+      +'<button type="button" class="gym-donebtn'+(gymDone[gymSel]?' done':'')+'" data-gymdone="'+gymSel+'">'+(gymDone[gymSel]?'خلصت ✓ أحسنت':'خلصت التمرين')+'</button>'
+      +'<button type="button" class="gym-timerbtn" data-gymtimer="'+e[1]+'">افتح المؤقّت المناسب</button>'
+      +'</div></article>';
+  }
+  h+='<div class="gym-disc"><b>ملحوظة مهمة:</b> ده كلام تعليمي عام، مش تشخيص ولا علاج ولا بديل عن مدرب أو طبيب. سخّن ٥ دقائق قبل أي تمرين، ولو عندك حالة صحية أو ألم مفاصل أو بتاخد دوا، اسأل طبيبك المعالج قبل ما تبدأ.</div>';
+  el.innerHTML=h;
+  el.querySelectorAll('[data-gymtrack]').forEach(function(b){
+    b.addEventListener('click',function(){ gymTrack=b.getAttribute('data-gymtrack'); gymSel=null; renderGym(); });
+  });
+  el.querySelectorAll('[data-gymf]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var p=b.getAttribute('data-gymf').split(':'); gymF[p[0]]=p[1]; renderGym();
+    });
+  });
+  el.querySelectorAll('[data-gymex]').forEach(function(b){
+    b.addEventListener('click',function(){
+      gymSel=+b.getAttribute('data-gymex'); renderGym();
+      var c=document.getElementById('gymCard'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+  el.querySelectorAll('[data-gymdone]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var i=+b.getAttribute('data-gymdone'); gymDone[i]=!gymDone[i]; renderGym();
+      if(typeof toast==='function') toast(gymDone[i]?'أحسنت — اتسجلت في جلسة النهاردة':'اتشالت علامة الإنجاز');
+    });
+  });
+  el.querySelectorAll('[data-gymtimer]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var t=b.getAttribute('data-gymtimer');
+      if(t==='cardio'&&typeof openWalkTimer==='function') openWalkTimer();
+      else if(t==='mobility'&&typeof openProgMob==='function') openProgMob();
+      else if(typeof openProgGym==='function') openProgGym();
+      else if(typeof openWalkTimer==='function') openWalkTimer();
+    });
+  });
+}
+(function(){
+  var wrap=document.getElementById('app'), pg=document.getElementById('page-gym');
+  if(wrap&&pg) wrap.appendChild(pg);
+  var sheet=document.getElementById('moreSheet');
+  if(sheet){
+    var grid=sheet.querySelector('.moregrid');
+    if(grid && !grid.querySelector('[data-goto="gym"]')){
+      var mb=document.createElement('button'); mb.setAttribute('data-goto','gym');
+      mb.innerHTML='<span class="ni">'+gymIcon(24)+'</span>تمرينات الجيم';
+      mb.addEventListener('click',function(){ sheet.classList.remove('on'); showPage('gym'); });
+      grid.appendChild(mb);
+    }
+  }
+  var side=document.getElementById('sideNav');
+  if(side && !side.querySelector('[data-sbpage="gym"]')){
+    var sb=document.createElement('button'); sb.type='button'; sb.className='sb-btn'; sb.setAttribute('data-sbpage','gym');
+    sb.innerHTML='<span class="ni">'+gymIcon(22)+'</span>تمرينات الجيم';
+    sb.addEventListener('click',function(){ showPage('gym'); });
+    var foot=side.querySelector('.sb-foot');
+    if(foot) side.insertBefore(sb,foot); else side.appendChild(sb);
+  }
+  var _rhGym=renderHome;
+  renderHome=function(){
+    _rhGym();
+    try{
+      var home=document.getElementById('page-home');
+      if(!home) return;
+      home.querySelectorAll('.gym-entry').forEach(function(x){ x.remove(); });
+      var anchor=home.querySelector('.news-entry')||home.querySelector('.qa-grid');
+      if(!anchor) return;
+      var entry=document.createElement('button');
+      entry.type='button'; entry.className='gym-entry';
+      entry.innerHTML='<span class="ne-ic">'+gymIcon(24)+'</span>'
+        +'<span><b>تمرينات الجيم</b><small>٦ مسارات للبيت والجيم بجداول ٤ أسابيع وبطاقة لكل تمرين</small></span>'
+        +'<span class="ne-arr">‹</span>';
+      entry.addEventListener('click',function(){ showPage('gym'); });
+      anchor.insertAdjacentElement('afterend',entry);
+    }catch(e){}
+  };
+  var _spGym=showPage;
+  showPage=function(p){
+    if(p==='gym'){
+      currentPage='gym';
+      document.querySelectorAll('.page').forEach(function(x){ x.classList.toggle('on', x.id==='page-gym'); });
+      document.querySelectorAll('#bottomnav button').forEach(function(b){
+        b.classList.toggle('on', !!b.getAttribute('data-morenav'));
+      });
+      document.querySelectorAll('#sideNav .sb-btn').forEach(function(b){
+        b.classList.toggle('on', b.getAttribute('data-sbpage')==='gym');
+      });
+      renderGym();
+      window.scrollTo(0,0);
+      try{ history.replaceState(null,'','#gym'); }catch(e){}
+      return;
+    }
+    var gp=document.getElementById('page-gym'); if(gp) gp.classList.remove('on');
+    document.querySelectorAll('#sideNav .sb-btn[data-sbpage="gym"]').forEach(function(b){ b.classList.remove('on'); });
+    _spGym(p);
+  };
+  window.addEventListener('hashchange',function(){
+    if((location.hash||'')==='#gym' && currentPage!=='gym') showPage('gym');
+  });
+  if((location.hash||'')==='#gym') showPage('gym');
+  else if(typeof currentPage!=='undefined' && currentPage==='home' && typeof state!=='undefined' && state.profile) renderHome();
+})();
+</script>
+<!-- GYM-END -->
+
+
+
+
+<!-- RECIPES-START قسم «وصفات صحية» (staging محلي — اعتماد مالك 2026-12-14، بلا نشر حي)
+     بداية القسم ٩ وصفات؛ وصفات كتاب «طبق البيت» الـ٧٤ بعد اعتماد المالك الكتاب.
+     مفضلة وقائمة تسوق على الجهاز فقط. صفر قيم غذائية وصفر وعود. -->
+<section class="page" id="page-recipes" aria-label="وصفات صحية"></section>
+<style id="recipes-section-css">
+.rc-hero{padding:18px;border-radius:22px;background:linear-gradient(150deg,#B44A28,#8A3B2E 55%,#4A2545);color:#FFF6EC;box-shadow:0 14px 28px -14px rgba(74,37,69,.55);margin-bottom:14px}
+.rc-hero h2{font-size:22px;font-weight:900;margin:0 0 6px}
+.rc-hero p{font-size:14px;line-height:1.9;opacity:.95;margin:0}
+.rc-search{width:100%;box-sizing:border-box;padding:13px 14px;border:2px solid #EBDCCB;border-radius:14px;font-size:15px;font-family:inherit;margin:0 0 10px;background:#FFFDF9;color:var(--ink)}
+.rc-frow{display:flex;gap:8px;align-items:center;padding:2px 2px 10px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.rc-frow::-webkit-scrollbar{display:none}
+.rc-flabel{flex:0 0 auto;font-size:12.5px;font-weight:900;color:#8A7A8F}
+.rc-chip{flex:0 0 auto;border:2px solid #EBDCCB;background:#FFFDF9;color:#4A3260;font-family:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:99px;cursor:pointer}
+.rc-chip.on{background:#D95F38;border-color:#D95F38;color:#fff}
+.rc-h3{font-size:17px;font-weight:900;margin:18px 2px 10px;color:var(--ink)}
+.rc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rc-card{border:none;text-align:right;font-family:inherit;cursor:pointer;border-radius:18px;padding:14px;min-height:118px;color:#3B2335;box-shadow:0 3px 12px rgba(61,44,78,.07);width:100%}
+.rc-card .rc-ic{font-size:20px}
+.rc-card h4{margin:6px 0 4px;font-size:15px;font-weight:900;line-height:1.55}
+.rc-card p{margin:0;font-size:12.5px;line-height:1.65;color:#5b4356}
+.rc-tag{display:inline-block;background:rgba(255,255,255,.55);border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800;margin-top:8px}
+.rc-c0{background:#FFE3D9}.rc-c1{background:#D9EAD3}.rc-c2{background:#FFF0C9}.rc-c3{background:#D3E6F5}
+.rc-c4{background:#FBE3EE}.rc-c5{background:#E4D9F5}.rc-c6{background:#FFE9C9}.rc-c7{background:#D9F0E8}
+.rc-detail{background:#FFFDF9;border-radius:20px;padding:17px;box-shadow:0 3px 14px rgba(61,44,78,.08);border-top:6px solid #D95F38;margin-top:14px}
+.rc-detail h4{margin:0 0 2px;font-size:18px;font-weight:900;color:var(--ink)}
+.rc-sub{font-size:12.5px;color:#8A7A8F;margin-bottom:10px}
+.rc-plate{background:linear-gradient(135deg,#FFF3D6,#FFE3D9);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.85;color:#46334D}
+.rc-meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.rc-meta span{background:#FAF2E9;border:1px solid #ECD9C8;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:700;color:#46334D}
+.rc-detail ul,.rc-detail ol{margin:6px 0;padding-inline-start:20px;line-height:1.95;font-size:14.5px;color:#46334D}
+.rc-note{font-size:13.5px;line-height:1.9;background:#FAF2E9;border-radius:12px;padding:11px 13px;margin-top:10px;color:#46334D}
+.rc-note b{color:#C24B3A}
+.rc-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.rc-btn{background:linear-gradient(135deg,#D95F38,#B44A28);color:#fff;border:none;font-family:inherit;font-size:14.5px;font-weight:900;padding:11px 22px;border-radius:99px;cursor:pointer}
+.rc-btn.soft{background:#F3E2D3;color:#4A2545}
+.rc-shop{background:#FFFDF9;border-radius:18px;padding:14px 16px;box-shadow:0 3px 14px rgba(61,44,78,.08)}
+.rc-shop label{display:flex;gap:9px;align-items:center;padding:8px 0;border-top:1px solid #F3E4D4;font-size:14px;color:#46334D}
+.rc-shop p{margin:0;font-size:13.5px;line-height:1.85;color:#5b4356}
+.rc-links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.rc-link{border:none;text-align:right;font-family:inherit;cursor:pointer;background:#4A2545;color:#FFF6EC;border-radius:16px;padding:14px;font-size:13.5px;line-height:1.7}
+.rc-link b{display:block;font-size:15px;margin-bottom:3px}
+.rc-disc{background:#37254A;color:#FFF6EC;border-radius:18px;padding:15px 17px;font-size:13.5px;line-height:1.95;margin-top:16px}
+.rc-disc b{color:#F2B25C}
+.rc-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:none;cursor:pointer;font-family:inherit;margin:0 0 10px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#B44A28,#8A3B2E);color:#FFF6EC;box-shadow:0 12px 24px -14px rgba(138,59,46,.65)}
+.rc-entry .ne-ic{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.rc-entry b{font-size:16.5px;font-weight:900;display:block}
+.rc-entry small{font-size:12.5px;opacity:.9;line-height:1.6;display:block}
+.rc-entry .ne-arr{margin-inline-start:auto;font-size:22px;flex:none}
+.rc-empty{grid-column:1/-1;background:#FFFDF9;border-radius:16px;padding:16px;font-size:14px;line-height:1.9;color:#46334D;text-align:center}
+html[data-theme="dark"] .rc-search{background:#2A211A;border-color:#3E322A}
+html[data-theme="dark"] .rc-chip{background:#2A211A;border-color:#3E322A;color:#E4CDF5}
+html[data-theme="dark"] .rc-chip.on{background:#D95F38;border-color:#D95F38;color:#fff}
+html[data-theme="dark"] .rc-detail,html[data-theme="dark"] .rc-shop,html[data-theme="dark"] .rc-empty{background:#2A211A}
+html[data-theme="dark"] .rc-detail ul,html[data-theme="dark"] .rc-detail ol,html[data-theme="dark"] .rc-note,html[data-theme="dark"] .rc-shop label{color:#E8DCCB}
+html[data-theme="dark"] .rc-note{background:#3A2C1E}
+html[data-theme="dark"] .rc-meta span{background:#3A2C1E;border-color:#4A3826;color:#E8DCCB}
+html[data-theme="dark"] .rc-card{color:#F3E7D8}
+html[data-theme="dark"] .rc-card p{color:#D8C4B2}
+html[data-theme="dark"] .rc-c0{background:#4A2E24}html[data-theme="dark"] .rc-c1{background:#2A3D28}
+html[data-theme="dark"] .rc-c2{background:#453A20}html[data-theme="dark"] .rc-c3{background:#26384A}
+html[data-theme="dark"] .rc-c4{background:#452A38}html[data-theme="dark"] .rc-c5{background:#352A4A}
+html[data-theme="dark"] .rc-c6{background:#4A3620}html[data-theme="dark"] .rc-c7{background:#22403A}
+@media (min-width:1024px){
+  #page-recipes.on{display:block}
+  .rc-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .rc-hero{padding:26px 30px}.rc-hero h2{font-size:28px}
+}
+@media (min-width:1700px){ .rc-grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+</style>
+<script id="recipes-section-js">
+/* ===== وصفات صحية: بداية القسم ٩ وصفات أصلية بنظام الطبق ===== */
+var RC_RECIPES = [{"ingredients": ["٣ أكواب فول مدمس مسلوق", "حبتان طماطم مقطعة صغير", "بصلة صغيرة مفرومة", "فصان ثوم مهروس", "عصير ليمونة كبيرة", "ملعقتان كبيرتان زيت زيتون أو زيت نباتي", "ملعقة صغيرة كمون", "نصف ملعقة صغيرة ملح", "كوب خيار وخس مقطع للسلطة", "٤ أرغفة عيش بلدي صغيرة"], "plate": "نصف الطبق خضار وسلطة، ربع بروتين من الفول، ربع نشويات من عيش بلدي، وملعقة صغيرة زيت لكل فرد", "safety": "سخّن الفول حتى يغلي مرة واحدة على الأقل، واحفظ البقايا في الثلاجة خلال ساعتين وكلها خلال يومين.", "section": "فطار", "serves": "٤ أفراد", "steps": ["سخّن الفول في حلة على نار هادية مع ربع كوب ماء.", "اهرس جزءا بسيطا منه بالشوكة واترك الباقي حبا.", "أضف الطماطم والبصل والثوم والكمون وقلّب ٥ دقائق.", "ارفعه من النار وأضف الليمون والزيت والملح.", "قدّمه مع السلطة والعيش البلدي."], "swap": "بدّل الليمون بملعقة كبيرة خل، أو أضف فلفلا أخضر مقطعا بدل البصل.", "time": "٢٠ دقيقة", "title": "فول مدمس بالطماطم والليمون"}, {"ingredients": ["٥٠٠ غرام ملوخية مفرومة", "٤ قطع فراخ بدون جلد", "بصلة متوسطة مفرومة", "٥ فصوص ثوم مهروس", "ملعقة كبيرة كزبرة ناشفة", "ملعقة كبيرة زيت أو سمنة صغيرة", "كوب ونصف رز أبيض", "نصف ملعقة صغيرة ملح وفلفل أسود", "حبة طماطم صغيرة مفرومة", "كوبان سلطة خضراء للتقديم"], "plate": "نصف الطبق ملوخية وسلطة، ربع بروتين من الفراخ، ربع نشويات من الرز", "safety": "اطبخ الفراخ حتى لا يظهر لون وردي قرب العظم، وافصل لوح تقطيع الفراخ النية عن الخضار والسلطة.", "section": "غدا مصري", "serves": "٤ أفراد", "steps": ["اسلق الفراخ مع البصل والفلفل في ماء حتى تنضج، واحتفظ بالشوربة.", "اطبخ الرز منفصلا واتركه مغطى حتى يتشرب.", "اغلِ ٣ أكواب شوربة وأضف الطماطم ثم الملوخية وقلّب دون غليان طويل.", "حمّر الثوم والكزبرة في الزيت ثواني وأضيفيهما للملوخية.", "حمّر الفراخ خفيفا في الفرن أو قدّمها مسلوقة.", "قدّم الملوخية مع رز وسلطة وقطعة فراخ لكل فرد."], "swap": "بدّل الفراخ بقطع لحم مسلوقة، أو قدّم الملوخية بشوربة خضار مع بيض مسلوق بجانبها.", "time": "٦٠ دقيقة", "title": "ملوخية بالفراخ ورز أبيض"}, {"ingredients": ["دجاجة كاملة مقطعة ٨ قطع ومنزوعة الجلد", "كوبان أرز بسمتي مغسول ومنقوع ٢٠ دقيقة", "بصلتان كبيرتان مقطعتان شرائح", "حبتا طماطم مفرومتان", "حبتا جزر مقطعتان مكعبات صغيرة", "كوب بازلاء مجمدة", "ملعقة كبيرة زيت", "ملعقة كبيرة بهارات كبسة", "ملعقة صغيرة كركم وملعقة صغيرة ملح", "٣ أكواب ماء ساخن"], "plate": "نصف الطبق سلطة خيار وطماطم وخس، وربع الطبق دجاج، وربع الطبق أرز بالخضار.", "safety": "لا تضع الدجاج النيئ قرب السلطة، واغسل يديك والسكين ولوح التقطيع بعد لمسه، وتأكد أن الدجاج ناضج تمامًا ولا يظهر فيه لون وردي عند العظم.", "section": "غدا خليجي", "serves": "٤ أفراد", "steps": ["سخّن الزيت وقلّب البصل حتى يذبل ويأخذ لونًا ذهبيًا خفيفًا.", "أضف الدجاج وقلّبه من كل الجهات حتى يتغير لونه.", "أضف الطماطم والجزر والبهارات والكركم والملح وقلّب دقيقتين.", "صب الماء الساخن وغطِّ القدر واتركه ٢٥ دقيقة حتى ينضج الدجاج.", "أضف الأرز المصفى والبازلاء وحرّك مرة واحدة بهدوء.", "غطِّ القدر على نار هادئة ١٥ دقيقة ثم اتركه مغطى ١٠ دقائق قبل التقديم."], "swap": "استبدل البازلاء بالفاصوليا الخضراء المقطعة، أو استخدم أفخاذ دجاج منزوعة الجلد بدل الدجاجة الكاملة.", "time": "٥٥ دقيقة", "title": "كبسة دجاج بالخضار"}, {"ingredients": ["كوب عدس أحمر مغسول", "بصلة مفرومة وحبة جزر مكعبات", "حبة كوسا مكعبات وحبة طماطم مفرومة", "عود كرفس مفروم إن توفر", "ملعقة كبيرة زيت زيتون", "ملعقة صغيرة كمون ونصف ملعقة صغيرة كركم", "ملعقة صغيرة ملح", "٥ أكواب ماء", "عصير ليمونة وبقدونس مفروم", "٤ شرائح خبز بر محمصة"], "plate": "نصف الطبق شوربة خضار وعدس، وربع الطبق عدس داخل الشوربة، وربع الطبق خبز بر محمص.", "safety": "برّد الشوربة المتبقية في علبة ضحلة حتى تبرد بسرعة، ثم ضعها في الثلاجة وسخّنها حتى الغليان عند التقديم.", "section": "عشا خفيف", "serves": "٤ أفراد", "steps": ["قلّب البصل والجزر والكرفس في الزيت ٥ دقائق.", "أضف العدس والطماطم والكوسا والبهارات والماء.", "اترك الشوربة تغلي بهدوء ٢٥ دقيقة حتى يذوب العدس.", "اخلطها جزئيًا بالهرّاسة واترك بعض الخضار ظاهرة.", "أضف الملح والليمون واطبخ دقيقتين.", "قدّمها مع البقدونس والخبز المحمص."], "swap": "استبدل العدس الأحمر بعدس بني مع زيادة وقت الطبخ، أو أضف بطاطس صغيرة بدل الخبز.", "time": "٤٠ دقيقة", "title": "شوربة عدس وخضار وخبز محمص"}, {"ingredients": ["٤ حبات خيار متوسطة مقطعة مكعبات", "٣ حبات طماطم متوسطة مقطعة مكعبات", "بصلة حمراء صغيرة مقطعة شرائح رفيعة", "نصف كوب أوراق نعناع طازجة مفرومة", "ربع كوب بقدونس مفروم", "عصير ليمونة واحدة", "ملعقة كبيرة زيت زيتون", "نصف ملعقة صغيرة ملح", "رشة فلفل أسود"], "plate": "طبق جانبي صغير بجانب الطبق الرئيسي، ويُقدَّم فور تحضيره حتى تبقى الخضار مقرمشة.", "safety": "اغسل الخضار الورقية ورقة ورقة، ولا تترك السلطة المتبّلة خارج الثلاجة أكثر من ساعتين، واحفظ الباقي مغطى في الثلاجة ويُستهلك في اليوم نفسه.", "section": "سلطات وشوربات", "serves": "٤ أفراد", "steps": ["اغسل الخيار والطماطم والنعناع والبقدونس جيدًا بالماء الجاري ثم جففها.", "قطّع الخيار والطماطم إلى مكعبات متقاربة الحجم وضعها في وعاء واسع.", "أضف شرائح البصل الأحمر والنعناع والبقدونس وقلّب بخفة.", "اخلط عصير الليمون مع زيت الزيتون والملح والفلفل الأسود في كوب صغير.", "اسكب التتبيلة فوق الخضار قبل التقديم مباشرة وقلّب مرة واحدة.", "قدّم السلطة في أطباق صغيرة منفصلة عن الطعام الساخن."], "swap": "استبدل النعناع بالكزبرة الخضراء، أو أضف فلفلًا أخضر مقطعًا بدل جزء من الخيار.", "time": "١٥ دقيقة", "title": "سلطة خيار وطماطم بالليمون والنعناع"}, {"ingredients": ["٣ أكواب حليب", "٣ ملاعق كبيرة نشا ذرة", "ملعقتان كبيرتان سكر", "ملعقة صغيرة فانيليا", "ربع كوب ماء بارد لإذابة النشا", "ملعقة كبيرة فستق مجروش للتقديم", "رشة قرفة للتقديم", "٤ حبات فراولة مغسولة للتقديم"], "plate": "كوب صغير لكل فرد بعد الوجبة، بكمية صغيرة وأخف من المعتاد في السكر.", "safety": "برّد المهلبية في الثلاجة خلال ساعتين من تحضيرها ولا تتركها على المنضدة، وتُستهلك خلال يومين مع بقائها مغطاة.", "section": "حلويات أخف", "serves": "٤ أفراد", "steps": ["أذب النشا في الماء البارد حتى يختفي أي تكتل.", "سخّن الحليب مع السكر في قدر على نار متوسطة مع التقليب.", "عندما يبدأ الحليب بالتصاعد بخاره، أضف خليط النشا تدريجيًا مع التقليب المستمر.", "اطهُ دقيقتين بعد أن يتكاثف الخليط، ثم ارفعه عن النار وأضف الفانيليا.", "وزّع المهلبية على أربعة أكواب صغيرة واتركها تبرد قليلًا.", "غطِّ الأكواب وضعها في الثلاجة ساعتين على الأقل، وزيّنها قبل التقديم."], "swap": "استبدل الفانيليا بماء زهر البرتقال، أو قلّل السكر إلى ملعقة كبيرة واحدة حسب الذوق.", "time": "٢٠ دقيقة مع التبريد", "title": "مهلبية حليب صغيرة بالفانيليا"}, {"ingredients": ["٤ بيضات", "٢٠٠ غرام جبن قريش", "حبتان خيار مقطعة", "حبتان طماطم مقطعة", "كوب خس مقطع", "ملعقة كبيرة زيت زيتون", "نصف ملعقة صغيرة كمون", "رشة ملح صغيرة", "٤ أرغفة عيش بلدي صغيرة"], "plate": "نصف الطبق خضار، ربع بروتين من البيض والجبن، ربع نشويات من عيش بلدي", "safety": "اطبخ البيض حتى يتماسك الصفار تماما، ولا تترك البيض المقشر خارج الثلاجة أكثر من ساعتين.", "section": "فطار", "serves": "٤ أفراد", "steps": ["اسلق البيض في ماء يغلي ٩ دقائق ثم ضعه في ماء بارد.", "قشّر البيض وقطّع كل بيضة نصفين.", "فتّت الجبن القريش بالشوكة ورش عليه الكمون.", "رتّب الخضار في طبق كبير وضع فوقه البيض والجبن.", "رش الزيت وقدّمه مع العيش."], "swap": "بدّل الجبن القريش بزبادي مصفى أو جبن أبيض قليل الملح بعد شطفه بالماء.", "time": "١٥ دقيقة", "title": "بيض مسلوق مع جبن قريش وخضار"}, {"ingredients": ["٤ بيضات", "٤ حبات طماطم مقطعة", "حبة فلفل أخضر مقطعة", "حبة فلفل أحمر مقطعة", "بصلة متوسطة مفرومة", "فصان ثوم مهروس", "ملعقة كبيرة زيت", "ملعقة صغيرة بابريكا", "نصف ملعقة صغيرة ملح", "٤ أرغفة عيش بلدي صغيرة"], "plate": "نصف الطبق خضار مطبوخ، ربع بروتين من البيض، ربع نشويات من عيش بلدي", "safety": "تأكد أن بياض البيض متماسك ولا يوجد سائل شفاف قبل التقديم، وقدّمها مباشرة بعد الطهو.", "section": "فطار", "serves": "٤ أفراد", "steps": ["سخّن الزيت وقلّب البصل والفلفل ٥ دقائق.", "أضف الثوم والطماطم والبابريكا والملح.", "اترك الخليط على نار هادية ١٠ دقائق حتى يثقل.", "اعمل ٤ حفر صغيرة واكسر بيضة في كل حفرة.", "غطِّ الطاسة ٦ دقائق حتى يتماسك البيض.", "قدّمها ساخنة مع العيش."], "swap": "أضف كوب سبانخ مقطعة مع الطماطم بدل الفلفل الأحمر.", "time": "٢٥ دقيقة", "title": "شكشوكة بالفلفل والطماطم"}, {"title": "دجاج مكسيكي على طريقتنا بنظام الطبق", "section": "عالمية على طريقتنا", "time": "٤٥ دقيقة", "serves": "٤ أفراد", "plate": "نصف الطبق خضار ملوّنة، وربع الطبق دجاج، وربع الطبق أرز، مع معلقة صوص زبادي خفيف للي يحب.", "ingredients": ["٥٠٠ جم صدور دجاج شرائح عريضة", "عصير ليمونة كبيرة وبشرها", "ملعقة كبيرة زيت زيتون", "ملعقة صغيرة بابريكا مدخنة وملعقة صغيرة كمون", "نصف ملعقة صغيرة كزبرة ناشفة وثوم بودرة وبصل بودرة", "ربع ملعقة صغيرة شطة اختيارية وملح وفلفل أسود", "فلفل ألوان أحمر وأصفر وأخضر شرائح وبصلة كبيرة شرائح", "كوب ذرة حلوة وكوب فاصوليا حمراء مغسولة ومصفّاة", "حبتين طماطم مكعبات وكزبرة خضراء وشرائح ليمون", "كوب أرز بسمتي أو أبيض قبل الطهي", "علبة زبادي صغيرة وعصير نصف ليمونة ورشة كمون للصوص الاختياري"], "steps": ["اخلط الليمون وبشره والزيت والبهارات وقلّب فيها الدجاج، وغطّيه في التلاجة من نصف ساعة لساعتين.", "اطبخ الأرز وسيبه يرتاح مغطى.", "شوّح الدجاج في طاسة واسعة على نار عالية على دفعات لحد ما يستوي تمامًا من جوه بلا أي لون وردي، وارفعه على جنب.", "في نفس الطاسة شوّح البصل والفلفل الألوان دقايق بسيطة، وزوّد الذرة والفاصوليا والطماطم تقليبة سريعة.", "رجّع الدجاج على الخضار تقليبة أخيرة وعصرة ليمون ورش الكزبرة.", "قدّم بنظام الطبق: نصف خضار ملوّنة، ربع دجاج، ربع أرز، وصوص الزبادي على الوش للي يحب."], "swap": "صدور بدل وراك وشوي أو قلاية هوائية بدل زيت أكتر، واخلط الأرز بقرنبيط مبشور مشوّح سريعًا فيفضل ربع النشويات ربعًا والطبق مليان.", "safety": "الدجاج النيّي في التلاجة طول التتبيل وما يلمسش الخضار اللي هتتاكل نية، ويستوي تمامًا قبل التقديم. البقايا تتبرد بسرعة في علبة مقفولة وتتسخن كويس، ولو شكيت في أي حاجة ما تاكلهاش."}];
+var RC_CATS=['الكل','فطار','غدا مصري','غدا خليجي','عشا خفيف','سلطات وشوربات','حلويات أخف','عالمية على طريقتنا','المفضلة'];
+var rcCat='الكل', rcTime='أي وقت', rcQuery='', rcOpen=0;
+function rcLoad(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(e){ return d; } }
+function rcSave(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+var rcFavs=rcLoad('bp_recipe_favs',[]), rcShop=rcLoad('bp_recipe_shop',[]);
+function rcEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function rcMins(r){ var m=String(r.time||'').match(/[0-9٠-٩]+/); if(!m) return 99;
+  return parseInt(m[0].replace(/[٠-٩]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }),10); }
+function rcIcon(sz){ return '<svg width="'+(sz||24)+'" height="'+(sz||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>'; }
+function rcChips(arr,cur,fn,label){
+  var h='<div class="rc-frow"><span class="rc-flabel">'+label+'</span>';
+  arr.forEach(function(x){ h+='<button type="button" class="rc-chip'+(x===cur?' on':'')+'" data-rcfn="'+fn+'" data-rcv="'+rcEsc(x)+'">'+rcEsc(x)+'</button>'; });
+  return h+'</div>';
+}
+function renderRecipes(){
+  var pg=document.getElementById('page-recipes'); if(!pg) return;
+  var list=RC_RECIPES.map(function(r,i){ r._i=i; return r; }).filter(function(r){
+    return (rcCat==='الكل'||r.section===rcCat||(rcCat==='المفضلة'&&rcFavs.indexOf(r._i)>=0))
+      && (rcTime==='أي وقت'||(rcTime==='سريعة'?rcMins(r)<=20:rcMins(r)>20))
+      && (!rcQuery||r.title.indexOf(rcQuery)>=0||r.ingredients.join(' ').indexOf(rcQuery)>=0);
+  });
+  var h='<div class="rc-hero"><h2>وصفات صحية</h2>'
+    +'<p>أكل بيتك بنظام الطبق: نصف خضار، ربع بروتين، ربع نشويات. دي بداية القسم بـ٩ وصفات، ووصفات كتاب «طبق البيت» الكاملة تنضم بعد اعتماد الكتاب.</p></div>'
+    +'<input class="rc-search" id="rcQ" type="search" placeholder="دوّر بمكوّن عندك… مثال: فول، دجاج، بيض" value="'+rcEsc(rcQuery)+'">'
+    +rcChips(RC_CATS,rcCat,'cat','الفئة')
+    +rcChips(['أي وقت','سريعة','متوسطة'],rcTime,'time','الوقت')
+    +'<h3 class="rc-h3">وصفات النهاردة</h3><div class="rc-grid">';
+  if(!list.length) h+='<div class="rc-empty">مفيش وصفة مطابقة دلوقتي — جرّب مكوّن تاني أو فئة تانية.</div>';
+  list.forEach(function(r){
+    h+='<button type="button" class="rc-card rc-c'+(r._i%8)+'" data-rcopen="'+r._i+'">'
+      +'<span class="rc-ic">'+(rcFavs.indexOf(r._i)>=0?'♥':'🍽')+'</span>'
+      +'<h4>'+rcEsc(r.title)+'</h4><p>'+rcEsc(r.section)+' · '+rcEsc(r.time||'')+' · '+rcEsc(r.serves||'')+'</p>'
+      +'<span class="rc-tag">بنظام الطبق</span></button>';
+  });
+  h+='</div>';
+  var r=RC_RECIPES[rcOpen];
+  if(r){
+    h+='<div class="rc-detail" id="rcDetail"><h4>'+rcEsc(r.title)+'</h4>'
+      +'<div class="rc-sub">'+rcEsc(r.section)+' · '+rcEsc(r.time||'')+' · تكفي '+rcEsc(r.serves||'')+'</div>'
+      +'<div class="rc-plate"><b>طبقك:</b> '+rcEsc(r.plate)+'</div>'
+      +'<div class="rc-meta"><span>نصف خضار</span><span>ربع بروتين</span><span>ربع نشويات</span></div>'
+      +'<h4 style="font-size:15px;margin:12px 0 4px">المقادير</h4><ul>'
+      +r.ingredients.map(function(x){ return '<li>'+rcEsc(x)+'</li>'; }).join('')+'</ul>'
+      +'<h4 style="font-size:15px;margin:12px 0 4px">الخطوات</h4><ol>'
+      +r.steps.map(function(x){ return '<li>'+rcEsc(x)+'</li>'; }).join('')+'</ol>'
+      +(r.swap?'<div class="rc-note"><b>بديل أخف:</b> '+rcEsc(r.swap)+'</div>':'')
+      +'<div class="rc-note"><b>سلامة غذاء:</b> '+rcEsc(r.safety)+'</div>'
+      +'<div class="rc-actions"><button type="button" class="rc-btn" data-rcshop="'+rcOpen+'">ضيف لقائمة التسوق</button>'
+      +'<button type="button" class="rc-btn soft" data-rcfav="'+rcOpen+'">'+(rcFavs.indexOf(rcOpen)>=0?'♥ في المفضلة':'احفظ في المفضلة')+'</button></div></div>';
+  }
+  h+='<h3 class="rc-h3">قائمة تسوقي</h3><div class="rc-shop" id="rcShopBox">';
+  if(rcShop.length){
+    h+=rcShop.map(function(x,i){ return '<label><input type="checkbox" data-rcshopdone="'+i+'"> '+rcEsc(x)+'</label>'; }).join('')
+      +'<div class="rc-actions"><button type="button" class="rc-btn soft" data-rcshopclear="1">فضّي القائمة</button></div>';
+  } else {
+    h+='<p>دوس «ضيف لقائمة التسوق» على أي وصفة، والمكونات تتجمع هنا على جهازك بس.</p>';
+  }
+  h+='</div><div class="rc-links">'
+    +'<button type="button" class="rc-link" data-rclink="plate"><b>ركّب طبقك</b>جرّب نسب طبقك وسجّل أكلك قبل ما تطبخ</button>'
+    +'<button type="button" class="rc-link" data-rclink="guide"><b>دليل الأصناف</b>٥٥ صنفًا مصريًا وخليجيًا في مكتبة البرنامج</button></div>'
+    +'<div class="rc-disc"><b>ملحوظة مهمة:</b> ده كلام تعليمي عام، مش تشخيص ولا علاج، والقرار الطبي دايمًا لطبيبك المعالج. لو عندك حساسية من مكوّن أو حالة صحية، راجع طبيبك قبل ما تجرّب أي وصفة.</div>';
+  pg.innerHTML=h;
+  var q=document.getElementById('rcQ');
+  if(q) q.addEventListener('input',function(){ rcQuery=q.value.trim(); var pos=q.selectionStart;
+    renderRecipes(); var nq=document.getElementById('rcQ'); if(nq){ nq.focus(); try{ nq.setSelectionRange(pos,pos); }catch(e){} } });
+  pg.querySelectorAll('[data-rcfn]').forEach(function(b){ b.addEventListener('click',function(){
+    if(b.getAttribute('data-rcfn')==='cat') rcCat=b.getAttribute('data-rcv'); else rcTime=b.getAttribute('data-rcv');
+    renderRecipes(); }); });
+  pg.querySelectorAll('[data-rcopen]').forEach(function(b){ b.addEventListener('click',function(){
+    rcOpen=parseInt(b.getAttribute('data-rcopen'),10); renderRecipes();
+    var d=document.getElementById('rcDetail'); if(d) d.scrollIntoView({behavior:'smooth',block:'start'}); }); });
+  pg.querySelectorAll('[data-rcfav]').forEach(function(b){ b.addEventListener('click',function(){
+    var i=parseInt(b.getAttribute('data-rcfav'),10), at=rcFavs.indexOf(i);
+    if(at>=0) rcFavs.splice(at,1); else rcFavs.push(i);
+    rcSave('bp_recipe_favs',rcFavs); renderRecipes(); }); });
+  pg.querySelectorAll('[data-rcshop]').forEach(function(b){ b.addEventListener('click',function(){
+    RC_RECIPES[parseInt(b.getAttribute('data-rcshop'),10)].ingredients.forEach(function(x){
+      if(rcShop.indexOf(x)<0) rcShop.push(x); });
+    rcSave('bp_recipe_shop',rcShop); renderRecipes();
+    var s=document.getElementById('rcShopBox'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); }); });
+  pg.querySelectorAll('[data-rcshopclear]').forEach(function(b){ b.addEventListener('click',function(){
+    rcShop=[]; rcSave('bp_recipe_shop',rcShop); renderRecipes(); }); });
+  pg.querySelectorAll('[data-rclink]').forEach(function(b){ b.addEventListener('click',function(){
+    if(b.getAttribute('data-rclink')==='plate'){ showPage('home');
+      setTimeout(function(){ if(typeof dashOpenFold==='function') dashOpenFold('fold-fastfood'); },150); }
+    else showPage('library'); }); });
+}
+(function(){
+  var wrap=document.getElementById('app'), pg=document.getElementById('page-recipes');
+  if(wrap&&pg) wrap.appendChild(pg);
+  var sheet=document.getElementById('moreSheet');
+  if(sheet){
+    var grid=sheet.querySelector('.moregrid');
+    if(grid && !grid.querySelector('[data-goto="recipes"]')){
+      var mb=document.createElement('button'); mb.setAttribute('data-goto','recipes');
+      mb.innerHTML='<span class="ni">'+rcIcon(24)+'</span>وصفات صحية';
+      mb.addEventListener('click',function(){ sheet.classList.remove('on'); showPage('recipes'); });
+      grid.appendChild(mb);
+    }
+  }
+  var side=document.getElementById('sideNav');
+  if(side && !side.querySelector('[data-sbpage="recipes"]')){
+    var sb=document.createElement('button'); sb.type='button'; sb.className='sb-btn'; sb.setAttribute('data-sbpage','recipes');
+    sb.innerHTML='<span class="ni">'+rcIcon(22)+'</span>وصفات صحية';
+    sb.addEventListener('click',function(){ showPage('recipes'); });
+    var foot=side.querySelector('.sb-foot');
+    if(foot) side.insertBefore(sb,foot); else side.appendChild(sb);
+  }
+  var _rhRc=renderHome;
+  renderHome=function(){
+    _rhRc();
+    try{
+      var home=document.getElementById('page-home');
+      if(!home) return;
+      home.querySelectorAll('.rc-entry').forEach(function(x){ x.remove(); });
+      var anchor=home.querySelector('.gym-entry')||home.querySelector('.news-entry')||home.querySelector('.qa-grid');
+      if(!anchor) return;
+      var entry=document.createElement('button');
+      entry.type='button'; entry.className='rc-entry';
+      entry.innerHTML='<span class="ne-ic">'+rcIcon(24)+'</span>'
+        +'<span><b>وصفات صحية</b><small>أكل بيتك بنظام الطبق — فلاتر وقائمة تسوق ومفضلة</small></span>'
+        +'<span class="ne-arr">‹</span>';
+      entry.addEventListener('click',function(){ showPage('recipes'); });
+      anchor.insertAdjacentElement('afterend',entry);
+    }catch(e){}
+  };
+  var _spRc=showPage;
+  showPage=function(p){
+    if(p==='recipes'){
+      currentPage='recipes';
+      document.querySelectorAll('.page').forEach(function(x){ x.classList.toggle('on', x.id==='page-recipes'); });
+      document.querySelectorAll('#bottomnav button').forEach(function(b){
+        b.classList.toggle('on', !!b.getAttribute('data-morenav'));
+      });
+      document.querySelectorAll('#sideNav .sb-btn').forEach(function(b){
+        b.classList.toggle('on', b.getAttribute('data-sbpage')==='recipes');
+      });
+      renderRecipes();
+      window.scrollTo(0,0);
+      try{ history.replaceState(null,'','#recipes'); }catch(e){}
+      return;
+    }
+    var rp=document.getElementById('page-recipes'); if(rp) rp.classList.remove('on');
+    document.querySelectorAll('#sideNav .sb-btn[data-sbpage="recipes"]').forEach(function(b){ b.classList.remove('on'); });
+    _spRc(p);
+  };
+  window.addEventListener('hashchange',function(){
+    if((location.hash||'')==='#recipes' && currentPage!=='recipes') showPage('recipes');
+  });
+  if((location.hash||'')==='#recipes') showPage('recipes');
+  else if(typeof currentPage!=='undefined' && currentPage==='home' && typeof state!=='undefined' && state.profile) renderHome();
+})();
+</script>
+<!-- RECIPES-END -->
 
 </body>
 </html>
