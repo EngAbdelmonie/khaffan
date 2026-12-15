@@ -259,7 +259,7 @@ html[data-theme="dark"] .dot.y{box-shadow:0 0 0 3px #4a3a10}
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-var APP_VERSION='2.0.0';
+var APP_VERSION='2.1.0';
 var ICONS={
 'home':'<path d="M3 10.8 12 3l9 7.8"/><path d="M5.5 9.8V20a1.5 1.5 0 0 0 1.5 1.5h3.5v-6h3v6H17a1.5 1.5 0 0 0 1.5-1.5V9.8"/>',
 'ruler':'<path d="M3.5 16.5 16.5 3.5a1.8 1.8 0 0 1 2.5 0l1.5 1.5a1.8 1.8 0 0 1 0 2.5L7.5 20.5a1.8 1.8 0 0 1-2.5 0L3.5 19a1.8 1.8 0 0 1 0-2.5z"/><path d="m8 16 1.8 1.8M11 13l1.8 1.8M14 10l1.8 1.8"/>',
@@ -6092,5 +6092,736 @@ function c90Bind(data,tk,phase,finished){
 })();
 </script>
 <!-- CH90-END -->
+
+
+
+
+
+
+<!-- VF-START قسم «ملف زيارتي» (اعتماد مالك 2026-12-16)
+     تنظيم زيارة الطبيب: موعد وأسئلة وأدوية وعادات وقراءات يدوية/مستوردة
+     عرض وتوثيق فقط على الجهاز (bp_visitfile_v1) — بلا تفسير ولا تنبيهات
+     ولا حجوزات ولا متجر ولا ادعاءات طبية. -->
+<section class="page" id="page-visitfile" aria-label="ملف زيارتي">
+<div class="vf-wrap">
+
+<div class="vf-hero">
+  <h2>📋 ملف زيارتي</h2>
+  <p>جهّز لزيارة طبيبك من غير ما تنسى سؤال: موعدك، أسئلتك، أدويتك زي ما كتبتها، وعاداتك آخر أسبوع — كله على جهازك إنت بس.</p>
+  <div class="vf-when" id="vf-heroWhen"></div>
+</div>
+
+<div class="vf-samplebar vf-noprint" id="vf-sampleBar" hidden>
+  دي <b>بيانات افتراضية للمعاينة</b> عشان تشوف الشكل. لما تبدأ بجد، امسحها واكتب بياناتك.
+  <button class="vf-btn vf-soft" id="vf-clearSample" style="margin-inline-start:8px;padding:7px 14px;font-size:14px">امسح وابدأ فاضي</button>
+</div>
+
+<div class="vf-cols">
+<div>
+  <section class="vf-card">
+    <h2>🗓️ موعدي الجاي</h2>
+    <p class="vf-sub">اكتب موعدك بنفسك عشان تفتكره وتجهّز له. خفّان مش بيحجز مواعيد ولا بيكلم أي عيادة.</p>
+    <div class="vf-grid2">
+      <div><label for="vf-vDate">تاريخ الزيارة</label><input type="date" id="vf-vDate"></div>
+      <div><label for="vf-vTime">الساعة</label><input type="time" id="vf-vTime"></div>
+    </div>
+    <label for="vf-vPlace">المكان (زي ما تحب تفتكره)</label>
+    <input type="text" id="vf-vPlace" maxlength="80" placeholder="مثال: عيادة الطبيب — الحي اللي جنبنا">
+    <label for="vf-vWhy">رايح ليه؟ (بكلامك إنت)</label>
+    <input type="text" id="vf-vWhy" maxlength="120" placeholder="مثال: متابعة دورية ومراجعة الخطة">
+  </section>
+
+  <section class="vf-card">
+    <h2>✅ قبل ما تروح</h2>
+    <p class="vf-sub">قائمة تحضير عامة. علّم على اللي جهّزته، وضيف أي حاجة تخصك.</p>
+    <div id="vf-prepList"></div>
+    <div class="vf-addrow vf-noprint">
+      <input type="text" id="vf-prepIn" maxlength="100" placeholder="ضيف حاجة تجهّزها…">
+      <button class="vf-btn" id="vf-prepAdd">ضيف</button>
+    </div>
+  </section>
+
+  <section class="vf-card">
+    <h2>❓ أسئلتي لطبيبي</h2>
+    <p class="vf-sub">اكتب سؤالك أول ما ييجي في بالك، عشان ما يتنسيش وقت الزيارة. الإجابة دايمًا عند طبيبك.</p>
+    <div id="vf-qList"></div>
+    <div class="vf-addrow vf-noprint">
+      <input type="text" id="vf-qIn" maxlength="160" placeholder="اكتب سؤالك لطبيبك…">
+      <button class="vf-btn" id="vf-qAdd">ضيف</button>
+    </div>
+    <div class="vf-chips vf-noprint" id="vf-qChips"></div>
+  </section>
+</div>
+
+<div>
+  <section class="vf-card">
+    <h2>💊 أدويتي زي ما كتبتها</h2>
+    <p class="vf-sub">من «تذكير الدوا» في خفّان، بنفس كلامك ومواعيدك. خفّان مش بيوصف دوا ولا بيعدّل جرعة — أي تغيير قرار طبيبك.</p>
+    <div id="vf-medList"></div>
+  </section>
+
+  <section class="vf-card">
+    <h2>🌿 عاداتي آخر ٧ أيام</h2>
+    <p class="vf-sub">من توثيقك اليومي في خفّان: أكل بنظام الطبق، حركة، نوم، وماء. دي صورة عاداتك، مش حكم طبي.</p>
+    <div id="vf-habitBox"></div>
+  </section>
+
+  <section class="vf-card">
+    <h2>⌚ قراءاتي زي ما سجلتها</h2>
+    <p class="vf-sub">اكتب قراءتك بنفسك أو استوردها من ملف على جهازك، وخفّان يعرضها في جدول وملخص زيارتك بس — من غير تفسير ولا تنبيهات ولا حكم على الرقم. تفسير أي قراءة عند طبيبك.</p>
+    <div class="vf-grid2">
+      <div><label for="vf-rType">نوع القراءة</label>
+        <select id="vf-rType">
+          <option value="pulse">نبض القلب</option>
+          <option value="bp">ضغط الدم</option>
+          <option value="glucose">سكر الدم</option>
+        </select></div>
+      <div><label for="vf-rWhen">وقت القراءة</label><input type="datetime-local" id="vf-rWhen"></div>
+    </div>
+    <div class="vf-grid2" id="vf-rSingleWrap">
+      <div><label for="vf-rValue" id="vf-rValueLabel">النبض (نبضة/دقيقة)</label><input type="number" id="vf-rValue" inputmode="decimal" step="any" min="0" placeholder="اكتب الرقم زي ما ظهر لك"></div>
+      <div id="vf-rUnitWrap" hidden><label for="vf-rUnit">وحدة السكر زي جهازك</label>
+        <select id="vf-rUnit"><option value="mg/dL">mg/dL</option><option value="mmol/L">mmol/L</option></select></div>
+    </div>
+    <div class="vf-grid2" id="vf-rBpWrap" hidden>
+      <div><label for="vf-rSys">الرقم الأول (الانقباضي)</label><input type="number" id="vf-rSys" inputmode="numeric" min="0" placeholder="مثال: 120"></div>
+      <div><label for="vf-rDia">الرقم التاني (الانبساطي)</label><input type="number" id="vf-rDia" inputmode="numeric" min="0" placeholder="مثال: 80"></div>
+    </div>
+    <label for="vf-rNote">ملحوظة منك (اختياري)</label>
+    <input type="text" id="vf-rNote" maxlength="100" placeholder="مثال: بعد المشي / قبل الفطار — بكلامك إنت">
+    <button class="vf-btn vf-block vf-noprint" id="vf-rAdd">ضيف القراءة</button>
+    <div id="vf-readingBox" style="margin-top:14px"></div>
+    <div class="vf-watchbox vf-noprint" style="margin-top:14px">
+      <b>ساعتك الذكية:</b> المتصفح ما يقدرش يقرأ Apple Health ولا Health Connect مباشرة — دي بيانات على الهاتف بتفتحها التطبيقات المثبتة بس. البديل هنا: صدّر قراءاتك من تطبيق ساعتك ملف CSV أو JSON على جهازك واستورده، أو اكتب القراءة يدويًا فوق. الاستيراد بيحصل على جهازك بس ومفيش حاجة بتتبعت لأي مكان.
+      <div class="vf-btnrow">
+        <button class="vf-btn vf-soft" id="vf-importBtn" type="button">استورد ملف قراءات</button>
+        <button class="vf-btn vf-soft" id="vf-templateBtn" type="button">نزّل قالب CSV</button>
+      </div>
+      <input type="file" id="vf-importFile" accept=".csv,.json,text/csv,application/json" hidden>
+      <p class="vf-note" style="margin:8px 0 0">صيغة القالب: type,datetime,value,unit,note — والنوع pulse أو bp أو glucose، والضغط قيمته بصيغة 120/80.</p>
+    </div>
+  </section>
+
+  <section class="vf-card">
+    <h2>🧺 احتياجاتي</h2>
+    <p class="vf-sub">قائمة حرة تكتبها بنفسك وتفتكرها قبل ما تخلص. مفيش منتجات مقترحة ولا متجر هنا.</p>
+    <div id="vf-needList"></div>
+    <div class="vf-addrow vf-noprint">
+      <input type="text" id="vf-needIn" maxlength="100" placeholder="اكتب احتياجك بكلامك…">
+      <button class="vf-btn" id="vf-needAdd">ضيف</button>
+    </div>
+    <label for="vf-needDate">أفتكر أراجع القائمة دي يوم</label>
+    <input type="date" id="vf-needDate">
+  </section>
+</div>
+</div>
+
+<section class="vf-card" id="vf-summaryCard">
+  <h2>🧾 ملخص زيارتي</h2>
+  <p class="vf-sub">ملخص تنظيمي من جهازك: موعدك وأسئلتك وأدويتك وقراءاتك زي ما سجلتها وعاداتك. خده معاك أو ابعته بنفسك — خفّان مش بيبعت حاجة لأي حد.</p>
+  <div class="vf-summary" id="vf-summaryBox"></div>
+  <div class="vf-btnrow vf-noprint">
+    <button class="vf-btn vf-plum" id="vf-copyBtn">انسخ الملخص</button>
+    <button class="vf-btn vf-soft" id="vf-dlBtn">نزّله ملف نصي</button>
+    <button class="vf-btn vf-soft" id="vf-printBtn">اطبعه</button>
+    <button class="vf-btn vf-soft" id="vf-jsonBtn">صدّر بياناتي JSON</button>
+    <button class="vf-btn vf-soft" id="vf-jsonImportBtn" type="button">استعد نسخة JSON</button>
+    <input type="file" id="vf-jsonImportFile" accept=".json,application/json" hidden>
+  </div>
+  <button class="vf-btn vf-block vf-soft vf-noprint" id="vf-wipeBtn" style="color:var(--coral)">امسح كل بيانات ملف زيارتي من الجهاز</button>
+</section>
+
+<section class="vf-card vf-noprint">
+  <h2>مربوط بباقي خفّان</h2>
+  <p class="vf-sub">نفس عاداتك وأدواتك، من غير ما تكتب الحاجة مرتين.</p>
+  <div class="vf-links">
+    <button type="button" data-vfgoto="med">💊 تذكير الدوا</button><button type="button" data-vfgoto="challenge90">🏁 تحدي ٩٠ يوم</button>
+    <button type="button" data-vfgoto="recipes">🍽️ وصفات صحية</button><button type="button" data-vfgoto="weekly">📏 قياساتي أسبوعيًا</button>
+  </div>
+</section>
+
+<section class="vf-card">
+  <p class="vf-note">ملف زيارتي أداة تنظيم شخصي وكلام تعليمي عام، مش تشخيص ولا علاج ومش بديل عن طبيبك. خفّان مش بيحجز مواعيد، ومش بيبيع أدوية أو مستلزمات، ومش بيفسر أي قراءات أو تحاليل ولا بيبعت تنبيهات طبية. بياناتك على جهازك بس، ومفيش حاجة بتتبعت لأي حد. لو عندك حالة صحية أو بتاخد دوا، القرار دايمًا لطبيبك المعالج.</p>
+</section>
+
+</div>
+
+<div class="vf-toast" id="vf-toast"></div>
+</section>
+<style id="visitfile-section-css">
+#page-visitfile{--plum:#5B3A6E;--plum-deep:#3D2C4E;--coral:#C7512F;--sand:#F6E3D3;--amber:#E08A3C;--amber-deep:#9A4A1E;--ink:#2E211A;--muted:#7A6A5E;--line:#EBDCCB;--bg:#FAF2E9;--card:#fff;--ok:#12807a;--sh:0 1px 2px rgba(61,44,78,.06),0 12px 32px -16px rgba(61,44,78,.25)}
+#page-visitfile *{box-sizing:border-box}
+#page-visitfile [hidden]{display:none!important}
+#page-visitfile .vf-wrap{max-width:520px;margin:auto;padding:2px 2px 20px}
+@media(min-width:900px){#page-visitfile .vf-wrap{max-width:1060px}#page-visitfile .vf-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
+#page-visitfile .vf-hero{background:linear-gradient(135deg,var(--plum-deep),var(--plum) 55%,var(--coral));color:#fff;border-radius:22px;padding:22px;box-shadow:var(--sh)}
+#page-visitfile .vf-hero h2{margin:0 0 6px;font-size:28px}
+#page-visitfile .vf-hero p{margin:0;opacity:.94;font-size:15px;line-height:1.8}
+#page-visitfile .vf-hero .vf-when{margin-top:14px;background:rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.9}
+#page-visitfile .vf-hero .vf-when b{font-size:17px}
+#page-visitfile .vf-samplebar{margin-top:14px;background:#FFF3D6;border:1px solid #FFD166;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.8}
+#page-visitfile .vf-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;box-shadow:var(--sh)}
+#page-visitfile .vf-card h2{margin:0 0 4px;font-size:19px;color:var(--plum)}
+#page-visitfile .vf-card .vf-sub{margin:0 0 12px;font-size:13.5px;color:var(--muted);line-height:1.8}
+#page-visitfile label{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin:10px 0 5px}
+#page-visitfile input[type=text],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:15.5px;font-family:inherit;background:#FFFDF9;color:var(--ink)}
+#page-visitfile textarea{min-height:64px;resize:vertical;line-height:1.7}
+#page-visitfile .vf-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#page-visitfile .vf-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15.5px;line-height:1.7}
+#page-visitfile .vf-row:last-child{border-bottom:0}
+#page-visitfile .vf-row .vf-grow{flex:1}
+#page-visitfile .vf-row .vf-del{background:none;border:0;color:var(--coral);font-size:18px;cursor:pointer;padding:2px 6px;line-height:1}
+#page-visitfile .vf-check{width:24px;height:24px;flex:none;border:2px solid var(--amber);border-radius:8px;background:#fff;cursor:pointer;font-size:15px;color:#fff;display:flex;align-items:center;justify-content:center;margin-top:2px}
+#page-visitfile .vf-check.on{background:var(--ok);border-color:var(--ok)}
+#page-visitfile .vf-done-txt{color:var(--muted);text-decoration:line-through}
+#page-visitfile .vf-addrow{display:flex;gap:8px;margin-top:12px}
+#page-visitfile .vf-addrow input{flex:1}
+#page-visitfile .vf-btn{background:var(--coral);color:#fff;border:0;border-radius:13px;padding:12px 18px;font-size:15.5px;font-weight:800;cursor:pointer;font-family:inherit}
+#page-visitfile .vf-btn.vf-soft{background:var(--sand);color:var(--amber-deep)}
+#page-visitfile .vf-btn.vf-plum{background:var(--plum)}
+#page-visitfile .vf-btn.vf-block{display:block;width:100%;margin-top:12px}
+#page-visitfile .vf-btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#page-visitfile .vf-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+#page-visitfile .vf-chip{background:#F3E7D3;border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
+#page-visitfile .vf-chip:hover{background:var(--sand)}
+#page-visitfile .vf-statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#page-visitfile .vf-stat{background:#FBF4EA;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+#page-visitfile .vf-stat b{display:block;font-size:21px;color:var(--plum)}
+#page-visitfile .vf-stat span{font-size:12.5px;color:var(--muted)}
+#page-visitfile .vf-med{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15.5px}
+#page-visitfile .vf-med:last-child{border-bottom:0}
+#page-visitfile .vf-med .vf-times{color:var(--coral);font-weight:800;white-space:nowrap}
+#page-visitfile .vf-med small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.7}
+#page-visitfile .vf-empty{background:#FBF4EA;border:1px dashed var(--line);border-radius:14px;padding:14px;font-size:14.5px;color:var(--muted);line-height:1.9;text-align:center}
+#page-visitfile .vf-note{font-size:13px;color:var(--muted);line-height:1.9}
+#page-visitfile .vf-summary{background:#FFFDF9;border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14.5px;line-height:2;white-space:pre-wrap;word-break:break-word}
+#page-visitfile .vf-tablewrap{overflow-x:auto}
+#page-visitfile table{width:100%;border-collapse:collapse;font-size:14px}
+#page-visitfile th,td{padding:9px 6px;border-bottom:1px dashed var(--line);text-align:right;vertical-align:top;line-height:1.6}
+#page-visitfile th{color:var(--muted);font-size:12.5px}
+#page-visitfile .vf-readingval{font-weight:800;color:var(--plum);white-space:nowrap}
+#page-visitfile .vf-watchbox{background:#FBF4EA;border:1px solid var(--line);border-radius:14px;padding:13px;font-size:14px;line-height:1.9}
+#page-visitfile .vf-links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#page-visitfile .vf-links span{background:#F6EFE6;color:var(--plum);text-align:center;border-radius:12px;padding:11px 4px;font-size:14px;font-weight:700}
+#page-visitfile .vf-toast{position:fixed;bottom:84px;right:50%;transform:translateX(50%);background:var(--plum-deep);color:#fff;border-radius:99px;padding:10px 20px;font-size:14.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:92vw;text-align:center}
+#page-visitfile .vf-toast.vf-show{opacity:1}
+
+#page-visitfile .vf-links button{background:#F6EFE6;color:var(--plum);text-align:center;border-radius:12px;padding:11px 4px;font-size:14px;font-weight:700;border:0;cursor:pointer;font-family:inherit}
+#page-visitfile.on{display:block}
+.vf-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:none;cursor:pointer;font-family:inherit;margin:0 0 10px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#3D2C4E,#5B3A6E 55%,#C7512F);color:#FFF6EC;box-shadow:0 12px 24px -14px rgba(61,44,78,.65)}
+.vf-entry .ne-ic{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.vf-entry b{font-size:16.5px;font-weight:900;display:block}
+.vf-entry small{font-size:12.5px;opacity:.92;line-height:1.6;display:block}
+html[data-theme="dark"] #page-visitfile{--ink:#F3E7D8;--muted:#C9B8A6;--line:#3E322A;--card:#2A211A;--sand:#3A2C1E}
+html[data-theme="dark"] #page-visitfile .vf-card h2{color:#E8C87A}
+html[data-theme="dark"] #page-visitfile input,html[data-theme="dark"] #page-visitfile select,html[data-theme="dark"] #page-visitfile textarea{background:#241B14;color:#F3E7D8}
+html[data-theme="dark"] #page-visitfile .vf-stat,html[data-theme="dark"] #page-visitfile .vf-empty,html[data-theme="dark"] #page-visitfile .vf-watchbox,html[data-theme="dark"] #page-visitfile .vf-summary{background:#241B14}
+html[data-theme="dark"] #page-visitfile .vf-chip,html[data-theme="dark"] #page-visitfile .vf-links button{background:#3A2C1E;color:#F3E7D8}
+html[data-theme="dark"] #page-visitfile .vf-check{background:#241B14}
+html[data-theme="dark"] #page-visitfile .vf-samplebar{background:#3A2E14;border-color:#6B5518;color:#F0DCA8}
+html[data-theme="dark"] #page-visitfile .vf-readingval{color:#E8C87A}
+@media print{body *{visibility:hidden}#page-visitfile #vf-summaryCard,#page-visitfile #vf-summaryCard *{visibility:visible}#page-visitfile #vf-summaryCard{position:absolute;inset:0;box-shadow:none;border:0}#page-visitfile .vf-noprint{display:none!important}}
+</style>
+<script id="visitfile-section-js">
+/* ===== ملف زيارتي: تنظيم زيارة الطبيب على الجهاز فقط ===== */
+var VF_KEY='bp_visitfile_v1';
+var VF_DISC='تنظيم شخصي وكلام تعليمي عام، مش تشخيص ولا علاج؛ القرار لطبيبك المعالج.';
+var VF_PREP_DEFAULT=['قائمة أدويتي الحالية زي ما كتبتها','أسئلتي مكتوبة ومرتبة','أي أوراق أو تحاليل طلبها طبيبي أجيبها معايا','بطاقتي وأوراق التأمين لو عندي','أوصل بدري شوية عشان ما أتوترش'];
+var VF_Q_IDEAS=['إيه اللي أتابعه لحد الزيارة الجاية؟','هل فيه حاجة في أكلي أو حركتي تحب أظبطها؟','أراجعك تاني امتى؟','لو حصل عرض جديد، أتواصل معاك إزاي؟','هل فيه تحليل أو متابعة مطلوبة مني قبل الزيارة الجاية؟'];
+
+function vfEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function vfId(){return 'vf'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function vfTodayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function vfParseDate(k){var p=String(k||'').split('-');if(p.length!==3)return null;var d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d.getTime())?null:d;}
+function vfFmtDate(k){var d=vfParseDate(k);if(!d)return k||'';return d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function vfFmtTime(t){var p=String(t||'').split(':');var h=parseInt(p[0],10);if(isNaN(h))return t||'';var ap=h<12?'صباحًا':'مساءً';var h12=h%12;if(h12===0)h12=12;return h12+':'+(p[1]||'00')+' '+ap;}
+
+function vfSample(){
+  var d=new Date();d.setDate(d.getDate()+6);
+  var nd=new Date();nd.setDate(nd.getDate()+3);
+  return {sample:true,
+    visit:{date:vfTodayKey(d),time:'18:30',place:'عيادة الطبيب (مثال افتراضي)',why:'متابعة دورية (مثال افتراضي)'},
+    prep:VF_PREP_DEFAULT.map(function(t,i){return{id:vfId()+i,text:t,done:i<2};}),
+    questions:[{id:vfId()+'q1',text:'إيه اللي أتابعه لحد الزيارة الجاية؟',done:false},
+               {id:vfId()+'q2',text:'هل فيه حاجة في أكلي أو حركتي تحب أظبطها؟',done:false}],
+    needs:[{id:vfId()+'n1',text:'أراجع اللي ناقصني قبل ما يخلص (مثال افتراضي)',done:false}],
+    readings:[
+      {id:vfId()+'r1',type:'pulse',when:vfTodayKey(new Date())+'T08:00',value:72,unit:'نبضة/دقيقة',note:'مثال افتراضي',source:'يدوي'},
+      {id:vfId()+'r2',type:'bp',when:vfTodayKey(new Date())+'T08:05',value:'120/80',unit:'mmHg',note:'مثال افتراضي',source:'يدوي'},
+      {id:vfId()+'r3',type:'glucose',when:vfTodayKey(new Date())+'T07:30',value:110,unit:'mg/dL',note:'مثال افتراضي',source:'يدوي'}],
+    needDate:vfTodayKey(nd)};
+}
+function vfEmpty(){
+  return {sample:false,visit:{date:'',time:'',place:'',why:''},
+    prep:VF_PREP_DEFAULT.map(function(t,i){return{id:vfId()+i,text:t,done:false};}),
+    questions:[],needs:[],readings:[],needDate:''};
+}
+function vfSanitize(v){
+  if(!v||typeof v!=='object')return null;
+  function items(a,max){if(!Array.isArray(a))return[];return a.slice(0,max).filter(function(x){return x&&typeof x.text==='string'&&x.text.trim();})
+    .map(function(x){return{id:String(x.id||vfId()),text:x.text.slice(0,200),done:!!x.done};});}
+  var vis=(v.visit&&typeof v.visit==='object')?v.visit:{};
+  function okDate(k){if(!/^\d{4}-\d{2}-\d{2}$/.test(k||''))return false;
+    var d=vfParseDate(k);return !!d&&vfTodayKey(d)===k;}
+  function okTime(t){if(!/^\d{2}:\d{2}$/.test(t||''))return false;
+    var p=t.split(':');return +p[0]<=23&&+p[1]<=59;}
+  function readings(a){if(!Array.isArray(a))return[];
+    return a.slice(0,500).filter(function(x){return x&&['pulse','bp','glucose'].indexOf(x.type)>=0
+      &&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(x.when||''))
+      &&(x.type==='bp'?/^\d{2,3}\/\d{2,3}$/.test(String(x.value||'')):isFinite(+x.value)&&+x.value>0);})
+    .map(function(x){return{id:String(x.id||vfId()),type:x.type,when:String(x.when).slice(0,16),
+      value:x.type==='bp'?String(x.value):+x.value,
+      unit:String(x.unit||'').slice(0,20),note:String(x.note||'').slice(0,100),
+      source:String(x.source||'يدوي').slice(0,30)};});}
+  return {sample:!!v.sample,
+    visit:{date:okDate(vis.date)?vis.date:'',
+           time:okTime(vis.time)?vis.time:'',
+           place:String(vis.place||'').slice(0,80),why:String(vis.why||'').slice(0,120)},
+    prep:items(v.prep,40),questions:items(v.questions,60),needs:items(v.needs,60),readings:readings(v.readings),
+    needDate:okDate(v.needDate)?v.needDate:''};
+}
+function vfLoad(){
+  try{var v=vfSanitize(JSON.parse(localStorage.getItem(VF_KEY)||'null'));if(v)return v;}catch(e){}
+  return vfSample();
+}
+function vfSave(s){try{localStorage.setItem(VF_KEY,JSON.stringify(s));return true;}
+  catch(e){vfToast('مساحة تخزين الجهاز ممتلئة — الحفظ ما تمّش');return false;}}
+
+/* قراءة فقط من أدوات خفّان القائمة على نفس الجهاز */
+function vfReadMeds(){
+  try{var v=JSON.parse(localStorage.getItem('bp_meds_v1')||'null');
+    if(v&&Array.isArray(v.meds)&&v.meds.length){
+      return {real:true,meds:v.meds.map(function(m){return{
+        name:String(m.name||'').slice(0,80),note:String(m.note||'').slice(0,160),
+        times:(Array.isArray(m.times)?m.times:[]).map(function(t){return String(t.t||'');}).filter(Boolean)};})
+        .filter(function(m){return m.name;})};
+    }}catch(e){}
+  return {real:false,meds:[
+    {name:'دوا الصبح (مثال افتراضي)',note:'بعد الفطار، زي ما قال الطبيب',times:['08:00']},
+    {name:'دوا بالليل (مثال افتراضي)',note:'قبل النوم، زي ما قال الطبيب',times:['22:00']}]};
+}
+function vfReadHabits(){
+  var out={real:false,logged:0,avgSteps:null,plateMeals:0,avgSleep:null,avgWater:null,exDays:0};
+  try{var v=JSON.parse(localStorage.getItem('bp_challenge90_v1')||'null');
+    if(v&&v.days&&typeof v.days==='object'){
+      var keys=Object.keys(v.days).sort().slice(-7);
+      if(keys.length){
+        var steps=[],sleep=[],water=[];
+        keys.forEach(function(k){var e=v.days[k]||{};
+          if(e.steps!=null)steps.push(+e.steps);
+          if(e.sleep!=null)sleep.push(+e.sleep);
+          if(e.water!=null)water.push(+e.water);
+          if(e.meals)out.plateMeals+=(e.meals.b?1:0)+(e.meals.l?1:0)+(e.meals.d?1:0);
+          if(e.exMin)out.exDays++;});
+        function avg(a){return a.length?Math.round(a.reduce(function(x,y){return x+y;},0)/a.length*10)/10:null;}
+        out.real=true;out.logged=keys.length;out.avgSteps=avg(steps);
+        out.avgSleep=avg(sleep);out.avgWater=avg(water);
+        return out;
+      }
+    }}catch(e){}
+  return {real:false,logged:6,avgSteps:6200,plateMeals:15,avgSleep:6.8,avgWater:6,exDays:5};
+}
+
+var VF_R_LABEL={pulse:'نبض القلب',bp:'ضغط الدم',glucose:'سكر الدم'};
+function vfFmtWhen(w){var p=String(w||'').split('T');return vfFmtDate(p[0])+(p[1]?' — '+vfFmtTime(p[1].slice(0,5)):'');}
+function vfReadingText(r){return VF_R_LABEL[r.type]+': '+r.value+(r.unit?' '+r.unit:'');}
+function vfParseImport(text,name){
+  var out=[];
+  function push(type,when,value,unit,note){
+    type=String(type||'').trim().toLowerCase();
+    if(['pulse','bp','glucose'].indexOf(type)<0)return;
+    when=String(when||'').trim().replace(' ','T').slice(0,16);
+    if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(when))return;
+    if(type==='bp'){value=String(value||'').trim();if(!/^\d{2,3}\/\d{2,3}$/.test(value))return;}
+    else{value=parseFloat(value);if(!isFinite(value)||value<=0)return;}
+    out.push({id:vfId()+out.length,type:type,when:when,value:value,
+      unit:String(unit||(type==='pulse'?'نبضة/دقيقة':type==='bp'?'mmHg':'mg/dL')).slice(0,20),
+      note:String(note||'').slice(0,100),source:'استيراد ملف'});
+  }
+  if(/\.json$/i.test(name||'')||/^\s*[\[{]/.test(text)){
+    var v=JSON.parse(text);var arr=Array.isArray(v)?v:(v.readings||[]);
+    arr.forEach(function(x){if(x)push(x.type,x.when||x.datetime,x.value,x.unit,x.note);});
+  }else{
+    var lines=String(text).split(/\r?\n/).filter(function(l){return l.trim();});
+    if(lines.length&&/type/i.test(lines[0]))lines=lines.slice(1);
+    lines.forEach(function(l){var c=l.split(',');push(c[0],c[1],c[2],c[3],c.slice(4).join(','));});
+  }
+  return out.slice(0,500);
+}
+
+/* بناء الملخص — دالة صافية قابلة للفحص */
+function vfBuildSummary(state,meds,habits){
+  var L=[];
+  L.push('ملف زيارتي — خفّان');
+  if(state.sample)L.push('(بيانات افتراضية للمعاينة)');
+  L.push('');
+  L.push('موعدي:');
+  if(state.visit.date)L.push('- التاريخ: '+vfFmtDate(state.visit.date)+(state.visit.time?' — الساعة '+vfFmtTime(state.visit.time):''));
+  else L.push('- لسه ما كتبتش تاريخ الزيارة');
+  if(state.visit.place)L.push('- المكان: '+state.visit.place);
+  if(state.visit.why)L.push('- رايح ليه: '+state.visit.why);
+  L.push('');
+  L.push('أسئلتي لطبيبي:');
+  if(state.questions.length)state.questions.forEach(function(q,i){L.push((i+1)+'. '+q.text+(q.done?' (سألته)':''));});
+  else L.push('- لسه ما كتبتش أسئلة');
+  L.push('');
+  L.push('أدويتي زي ما كتبتها بنفسي'+(meds.real?'':' (مثال افتراضي)')+':');
+  if(meds.meds.length)meds.meds.forEach(function(m){
+    L.push('- '+m.name+(m.times.length?' — مواعيدي: '+m.times.map(vfFmtTime).join('، '):'')+(m.note?' — '+m.note:''));});
+  else L.push('- لسه ما ضفتش أدوية في تذكير الدوا');
+  L.push('');
+  L.push('عاداتي آخر ٧ أيام'+(habits.real?'':' (مثال افتراضي)')+':');
+  L.push('- أيام وثّقتها: '+habits.logged+' من ٧');
+  if(habits.avgSteps!=null)L.push('- متوسط خطواتي: '+habits.avgSteps.toLocaleString('ar-EG'));
+  L.push('- وجبات بنظام الطبق: '+habits.plateMeals+' وجبة');
+  L.push('- أيام فيها حركة أو تمرين: '+habits.exDays+' أيام');
+  if(habits.avgSleep!=null)L.push('- متوسط نومي: '+habits.avgSleep+' ساعة');
+  if(habits.avgWater!=null)L.push('- متوسط الماء: '+habits.avgWater+' أكواب');
+  L.push('');
+  L.push('قراءاتي زي ما سجلتها بنفسي'+(state.sample?' (مثال افتراضي)':'')+' — عرض وتوثيق بس، بلا تفسير:');
+  var rs=(state.readings||[]).slice().sort(function(a,b){return a.when<b.when?1:-1;}).slice(0,20);
+  if(rs.length)rs.forEach(function(r){L.push('- '+vfFmtWhen(r.when)+' — '+vfReadingText(r)+(r.note?' — '+r.note:'')+' ('+r.source+')');});
+  else L.push('- لسه ما سجلتش قراءات');
+  var open=state.needs.filter(function(n){return !n.done;});
+  if(open.length){L.push('');L.push('احتياجاتي اللي لسه ما جهّزتهاش:');
+    open.forEach(function(n){L.push('- '+n.text);});}
+  L.push('');
+  L.push(VF_DISC);
+  return L.join('\n');
+}
+
+/* ===== الواجهة ===== */
+var vfState=vfLoad();
+function vfToast(msg){var t=document.getElementById('vf-toast');t.textContent=msg;t.classList.add('vf-show');
+  clearTimeout(vfToast._h);vfToast._h=setTimeout(function(){t.classList.remove('vf-show');},2600);}
+function vfDaysLeft(k){var d=vfParseDate(k);if(!d)return null;
+  var t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/86400000);}
+
+function vfRenderList(elId,items,kind){
+  var el=document.getElementById(elId);
+  if(!items.length){el.innerHTML='<div class="vf-empty">لسه فاضية — ضيف أول حاجة من تحت.</div>';return;}
+  el.innerHTML=items.map(function(it){
+    return '<div class="vf-row"><button type="button" class="vf-check'+(it.done?' vf-on':'')+'" data-toggle="'+kind+'|'+vfEsc(it.id)+'" aria-label="علّم">'+(it.done?'✓':'')+'</button>'
+      +'<span class="vf-grow'+(it.done?' vf-done-txt':'')+'">'+vfEsc(it.text)+'</span>'
+      +'<button type="button" class="vf-del" data-del="'+kind+'|'+vfEsc(it.id)+'" aria-label="احذف">×</button></div>';
+  }).join('');
+}
+function vfRender(){
+  var s=vfState,meds=vfReadMeds(),habits=vfReadHabits();
+  document.getElementById('vf-sampleBar').hidden=!s.sample;
+  var dl=vfDaysLeft(s.visit.date);
+  document.getElementById('vf-heroWhen').innerHTML=s.visit.date
+    ? 'زيارتك الجاية: <b>'+vfEsc(vfFmtDate(s.visit.date))+'</b>'+(s.visit.time?' — '+vfEsc(vfFmtTime(s.visit.time)):'')
+      +(dl===0?'<br>النهاردة — بالتوفيق، وجهّز أسئلتك.':dl===1?'<br>بكرة — راجع قائمة التحضير.':dl>1?'<br>فاضل '+dl+' أيام — وقت كفاية تجهّز على مهلك.':'<br>المعاد ده فات — حدّثه بموعدك الجاي.')
+    : 'لسه ما كتبتش موعد زيارتك الجاية — اكتبه تحت وهنفتكره معاك.';
+  document.getElementById('vf-vDate').value=s.visit.date;
+  document.getElementById('vf-vTime').value=s.visit.time;
+  document.getElementById('vf-vPlace').value=s.visit.place;
+  document.getElementById('vf-vWhy').value=s.visit.why;
+  document.getElementById('vf-needDate').value=s.needDate;
+  vfRenderList('vf-prepList',s.prep,'prep');
+  vfRenderList('vf-qList',s.questions,'questions');
+  vfRenderList('vf-needList',s.needs,'needs');
+  document.getElementById('vf-qChips').innerHTML=VF_Q_IDEAS
+    .filter(function(q){return !s.questions.some(function(x){return x.text===q;});})
+    .map(function(q){return '<button type="button" class="vf-chip" data-qidea="'+vfEsc(q)+'">+ '+vfEsc(q)+'</button>';}).join('');
+  document.getElementById('vf-medList').innerHTML=meds.meds.length
+    ? meds.meds.map(function(m){return '<div class="vf-med"><span>'+vfEsc(m.name)
+        +(m.note?'<small>'+vfEsc(m.note)+'</small>':'')+'</span>'
+        +'<span class="vf-times">'+m.times.map(vfFmtTime).join(' · ')+'</span></div>';}).join('')
+      +(meds.real?'':'<p class="vf-note">دي أمثلة افتراضية للمعاينة — أدويتك الحقيقية هتظهر هنا من «تذكير الدوا» أول ما تضيفها هناك.</p>')
+    : '<div class="vf-empty">لسه ما ضفتش أدوية في «تذكير الدوا».</div>';
+  document.getElementById('vf-habitBox').innerHTML=
+    '<div class="vf-statgrid">'
+    +'<div class="vf-stat"><b>'+habits.logged+' / ٧</b><span>أيام وثّقتها</span></div>'
+    +'<div class="vf-stat"><b>'+(habits.avgSteps!=null?habits.avgSteps.toLocaleString('ar-EG'):'—')+'</b><span>متوسط خطواتك</span></div>'
+    +'<div class="vf-stat"><b>'+habits.plateMeals+'</b><span>وجبات بنظام الطبق</span></div>'
+    +'<div class="vf-stat"><b>'+habits.exDays+'</b><span>أيام فيها حركة</span></div>'
+    +'<div class="vf-stat"><b>'+(habits.avgSleep!=null?habits.avgSleep:'—')+'</b><span>متوسط نومك (ساعة)</span></div>'
+    +'<div class="vf-stat"><b>'+(habits.avgWater!=null?habits.avgWater:'—')+'</b><span>متوسط الماء (أكواب)</span></div>'
+    +'</div>'
+    +(habits.real?'<p class="vf-note">من توثيقك في «تحدي ٩٠ يوم». شاراتك على التوثيق نفسه، مش على نتيجة.</p>'
+                 :'<p class="vf-note">دي أرقام افتراضية للمعاينة — عاداتك الحقيقية هتظهر هنا من توثيقك اليومي في خفّان.</p>');
+  var rs2=(s.readings||[]).slice().sort(function(a,b){return a.when<b.when?1:-1;});
+  document.getElementById('vf-readingBox').innerHTML=rs2.length
+    ? '<div class="vf-tablewrap"><table><thead><tr><th>الوقت</th><th>القراءة</th><th>ملحوظة</th><th></th></tr></thead><tbody>'
+      +rs2.slice(0,30).map(function(r){return '<tr><td>'+vfEsc(vfFmtWhen(r.when))+'<br><small>'+vfEsc(r.source)+'</small></td>'
+        +'<td class="vf-readingval">'+vfEsc(vfReadingText(r))+'</td><td>'+vfEsc(r.note||'—')+'</td>'
+        +'<td><button type="button" class="vf-del" data-rdel="'+vfEsc(r.id)+'" aria-label="احذف القراءة" style="background:none;border:0;color:var(--coral);font-size:18px;cursor:pointer">×</button></td></tr>';}).join('')
+      +'</tbody></table></div>'
+      +(rs2.length>30?'<p class="vf-note">معروض أحدث ٣٠ قراءة، والكل محفوظ على جهازك وفي تصدير JSON.</p>':'')
+    : '<div class="vf-empty">لسه ما سجلتش قراءات — ضيف أول قراءة من فوق أو استورد ملف ساعتك.</div>';
+  document.getElementById('vf-summaryBox').textContent=vfBuildSummary(s,meds,habits);
+}
+function vfUpdate(mut,msg){mut(vfState);if(vfSave(vfState)){vfRender();if(msg)vfToast(msg);}}
+
+document.getElementById('page-visitfile').addEventListener('click',function(e){
+  var rd=e.target.closest('[data-rdel]');
+  if(rd){var rid=rd.getAttribute('data-rdel');
+    vfUpdate(function(s){s.readings=(s.readings||[]).filter(function(x){return x.id!==rid;});},'اتحذفت القراءة');return;}
+  var t=e.target.closest('[data-toggle],[data-del],[data-qidea]');
+  if(!t)return;
+  if(t.hasAttribute('data-qidea')){
+    var q=t.getAttribute('data-qidea');
+    vfUpdate(function(s){s.questions.push({id:vfId(),text:q,done:false});},'اتضاف السؤال ✓');return;
+  }
+  var parts=(t.getAttribute('data-toggle')||t.getAttribute('data-del')).split('|');
+  var kind=parts[0],id=parts[1];
+  if(t.hasAttribute('data-toggle')){
+    vfUpdate(function(s){var it=s[kind].filter(function(x){return x.id===id;})[0];if(it)it.done=!it.done;});
+  }else{
+    vfUpdate(function(s){s[kind]=s[kind].filter(function(x){return x.id!==id;});},'اتحذفت');
+  }
+});
+function vfAdd(kind,inputId,msg){
+  var inp=document.getElementById(inputId),v=inp.value.trim();
+  if(!v){vfToast('اكتب حاجة الأول');inp.focus();return;}
+  vfUpdate(function(s){s[kind].push({id:vfId(),text:v,done:false});},msg);
+  document.getElementById(inputId).value='';
+}
+document.getElementById('vf-prepAdd').onclick=function(){vfAdd('prep','vf-prepIn','اتضافت لقائمة التحضير ✓');};
+document.getElementById('vf-qAdd').onclick=function(){vfAdd('questions','vf-qIn','اتضاف السؤال ✓');};
+document.getElementById('vf-needAdd').onclick=function(){vfAdd('needs','vf-needIn','اتضافت لاحتياجاتك ✓');};
+[['vf-prepIn','vf-prepAdd'],['vf-qIn','vf-qAdd'],['vf-needIn','vf-needAdd']].forEach(function(p){
+  document.getElementById(p[0]).addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById(p[1]).click();});
+});
+[['vf-vDate','date'],['vf-vTime','time'],['vf-vPlace','place'],['vf-vWhy','why']].forEach(function(p){
+  document.getElementById(p[0]).addEventListener('change',function(e){
+    var val=e.target.value;
+    vfUpdate(function(s){s.visit[p[1]]=val;},'اتحفظ موعدك على جهازك ✓');
+  });
+});
+document.getElementById('vf-needDate').addEventListener('change',function(e){
+  var val=e.target.value;
+  vfUpdate(function(s){s.needDate=val;},'هنفتكر تراجع قائمتك في اليوم ده ✓');
+});
+function vfReadingFormSync(){
+  var t=document.getElementById('vf-rType').value;
+  document.getElementById('vf-rBpWrap').hidden=t!=='bp';
+  document.getElementById('vf-rSingleWrap').hidden=t==='bp';
+  document.getElementById('vf-rUnitWrap').hidden=t!=='glucose';
+  document.getElementById('vf-rValueLabel').textContent=t==='glucose'?'سكر الدم (زي جهازك)':'النبض (نبضة/دقيقة)';
+}
+document.getElementById('vf-rType').addEventListener('change',vfReadingFormSync);
+(function(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+  document.getElementById('vf-rWhen').value=d.toISOString().slice(0,16);vfReadingFormSync();})();
+document.getElementById('vf-rAdd').onclick=function(){
+  var t=document.getElementById('vf-rType').value;
+  var when=document.getElementById('vf-rWhen').value;
+  if(!when){vfToast('اختار وقت القراءة الأول');return;}
+  var value,unit;
+  if(t==='bp'){
+    var sys=parseInt(document.getElementById('vf-rSys').value,10),dia=parseInt(document.getElementById('vf-rDia').value,10);
+    if(!(sys>0&&dia>0)){vfToast('اكتب رقمي الضغط زي ما ظهروا لك');return;}
+    value=sys+'/'+dia;unit='mmHg';
+  }else{
+    value=parseFloat(document.getElementById('vf-rValue').value);
+    if(!(value>0)){vfToast('اكتب القراءة زي ما ظهرت لك');return;}
+    unit=t==='glucose'?document.getElementById('vf-rUnit').value:'نبضة/دقيقة';
+  }
+  var note=document.getElementById('vf-rNote').value.trim();
+  vfUpdate(function(s){s.readings=s.readings||[];s.readings.push({id:vfId(),type:t,when:when,value:value,unit:unit,note:note,source:'يدوي'});},'اتسجلت القراءة على جهازك ✓');
+  document.getElementById('vf-rValue').value='';document.getElementById('vf-rSys').value='';
+  document.getElementById('vf-rDia').value='';document.getElementById('vf-rNote').value='';
+};
+document.getElementById('vf-importBtn').onclick=function(){document.getElementById('vf-importFile').click();};
+document.getElementById('vf-importFile').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0];e.target.value='';
+  if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var rows=vfParseImport(String(reader.result||''),f.name);
+      if(!rows.length){vfToast('ما لقيناش قراءات بصيغة القالب في الملف ده');return;}
+      vfUpdate(function(s){s.readings=(s.readings||[]).concat(rows).slice(-500);},
+        'اتستوردت '+rows.length+' قراءة على جهازك ✓');
+    }catch(err){vfToast('الملف ده مش مقروء — جرّب قالب CSV');}
+  };
+  reader.readAsText(f);
+});
+document.getElementById('vf-templateBtn').onclick=function(){
+  vfDownload('khaffan-readings-template.csv',
+    'type,datetime,value,unit,note\npulse,2026-12-16T08:00,72,نبضة/دقيقة,\nbp,2026-12-16T08:05,120/80,mmHg,\nglucose,2026-12-16T07:30,110,mg/dL,قبل الفطار\n',
+    'text/csv;charset=utf-8');
+  vfToast('نزل قالب القراءات على جهازك ✓');
+};
+document.getElementById('vf-clearSample').onclick=function(){
+  vfState=vfEmpty();vfSave(vfState);vfRender();vfToast('بدأنا فاضي — اكتب موعدك وأسئلتك');
+};
+document.getElementById('vf-wipeBtn').onclick=function(){
+  if(!confirm('تمسح كل بيانات ملف زيارتي من الجهاز؟ ده ما بيتمسحش من أي مكان تاني لأنه أصلًا على جهازك بس.'))return;
+  try{localStorage.removeItem(VF_KEY);}catch(e){}
+  vfState=vfEmpty();vfSave(vfState);vfRender();vfToast('اتمسحت بيانات ملف زيارتي من الجهاز');
+};
+function vfDownload(name,text,type){
+  var blob=new Blob([text],{type:type||'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+document.getElementById('vf-copyBtn').onclick=function(){
+  var txt=document.getElementById('vf-summaryBox').textContent;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){vfToast('اتنسخ الملخص ✓');},
+      function(){vfToast('النسخ ما تمّش — نزّله ملف نصي');});
+  }else vfToast('النسخ مش متاح هنا — نزّله ملف نصي');
+};
+document.getElementById('vf-dlBtn').onclick=function(){
+  vfDownload('ملف-زيارتي-خفان.txt',document.getElementById('vf-summaryBox').textContent);
+  vfToast('نزل الملخص على جهازك ✓');
+};
+document.getElementById('vf-printBtn').onclick=function(){window.print();};
+document.getElementById('vf-jsonBtn').onclick=function(){
+  vfDownload('khaffan-visit-file.json',JSON.stringify({exportedAt:new Date().toISOString(),visitFile:vfState},null,2),'application/json');
+  vfToast('نزلت نسخة JSON على جهازك ✓');
+};
+function vfIcon(sz){return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="M9 11h6M9 15h4"/></svg>';}
+document.getElementById('vf-jsonImportBtn').onclick=function(){document.getElementById('vf-jsonImportFile').click();};
+document.getElementById('vf-jsonImportFile').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var obj=JSON.parse(rd.result);
+      var clean=vfSanitize(obj&&(obj.visitFile||obj));
+      if(!clean){vfToast('الملف ده ما فيهوش بيانات ملف زيارتي');return;}
+      if(!window.confirm('هيتم استبدال بيانات ملف زيارتي الحالية ببيانات الملف. متأكد؟'))return;
+      vfState=clean;vfSave(vfState);vfRender();vfToast('رجعت بيانات ملف زيارتي ✓');
+    }catch(err){vfToast('الملف ده مش سليم');}
+  };
+  rd.readAsText(f);
+});
+(function(){
+  var wrap=document.getElementById('app');
+  var pg=document.getElementById('page-visitfile');
+  if(wrap&&pg) wrap.appendChild(pg);
+  document.querySelectorAll('[data-vfgoto]').forEach(function(b){
+    b.addEventListener('click',function(){ showPage(b.getAttribute('data-vfgoto')); });
+  });
+  var sheet=document.getElementById('moreSheet');
+  if(sheet){
+    var grid=sheet.querySelector('.moregrid');
+    if(grid&&!grid.querySelector('[data-goto="visitfile"]')){
+      var mb=document.createElement('button'); mb.setAttribute('data-goto','visitfile');
+      mb.innerHTML='<span class="ni">'+vfIcon(24)+'</span>ملف زيارتي';
+      mb.addEventListener('click',function(){ sheet.classList.remove('on'); showPage('visitfile'); });
+      grid.appendChild(mb);
+    }
+  }
+  var side=document.getElementById('sideNav');
+  if(side&&!side.querySelector('[data-sbpage="visitfile"]')){
+    var sb=document.createElement('button'); sb.type='button'; sb.className='sb-btn';
+    sb.setAttribute('data-sbpage','visitfile');
+    sb.innerHTML='<span class="ni">'+vfIcon(22)+'</span>ملف زيارتي';
+    sb.addEventListener('click',function(){ showPage('visitfile'); });
+    var foot=side.querySelector('.sb-foot');
+    if(foot) side.insertBefore(sb,foot); else side.appendChild(sb);
+  }
+  var _rhVF=renderHome;
+  renderHome=function(){
+    _rhVF();
+    try{
+      var home=document.getElementById('page-home');
+      if(!home) return;
+      home.querySelectorAll('.vf-entry').forEach(function(x){ x.remove(); });
+      var anchor=home.querySelector('.c90-entry')||home.querySelector('.sw-entry.wm')
+        ||home.querySelector('.sw-entry')||home.querySelector('.md-entry')
+        ||home.querySelector('.qa-grid');
+      if(!anchor) return;
+      var s=vfLoad(), dl=vfDaysLeft(s.visit.date), sub;
+      if(!s.visit.date||s.sample) sub='موعدك وأسئلتك وقراءاتك زي ما سجلتها — جاهزة لزيارة طبيبك';
+      else if(dl===0) sub='زيارتك النهاردة — راجع أسئلتك وملخصك';
+      else if(dl===1) sub='زيارتك بكرة — راجع قائمة التحضير';
+      else if(dl>1) sub='فاضل '+dl+' أيام على زيارتك — جهّز أسئلتك على مهلك';
+      else sub='حدّث موعد زيارتك الجاية وجهّز أسئلتك';
+      var e=document.createElement('button');
+      e.type='button'; e.className='vf-entry';
+      e.innerHTML='<span class="ne-ic">'+vfIcon(24)+'</span>'
+        +'<span><b>ملف زيارتي</b><small>'+sub+'</small></span><span class="ne-arr">‹</span>';
+      e.addEventListener('click',function(){ showPage('visitfile'); });
+      anchor.insertAdjacentElement('afterend',e);
+    }catch(e){}
+  };
+  var _spVF=showPage;
+  showPage=function(p){
+    if(p==='visitfile'){
+      currentPage=p;
+      document.querySelectorAll('.page').forEach(function(x){
+        x.classList.toggle('on', x.id==='page-visitfile'); });
+      document.querySelectorAll('#bottomnav button').forEach(function(b){
+        b.classList.toggle('on', !!b.getAttribute('data-morenav'));
+      });
+      document.querySelectorAll('#sideNav .sb-btn').forEach(function(b){
+        b.classList.toggle('on', b.getAttribute('data-sbpage')==='visitfile');
+      });
+      vfRender();
+      window.scrollTo(0,0);
+      try{ history.replaceState(null,'','#visitfile'); }catch(e){}
+      return;
+    }
+    var mp=document.getElementById('page-visitfile');
+    if(mp) mp.classList.remove('on');
+    document.querySelectorAll('#sideNav .sb-btn[data-sbpage="visitfile"]')
+      .forEach(function(b){ b.classList.remove('on'); });
+    _spVF(p);
+  };
+  /* النسخة الاحتياطية العامة تشمل ملف زيارتي بتنبيه صريح قبل التصدير،
+     وبتحافظ على بيانات التحدي والدوا والقياسات والبدائل في نفس الملف */
+  if(typeof v2Export==='function'){
+    var _expVF=v2Export;
+    v2Export=function(){
+      var vf=vfLoad();
+      var hasVF=!vf.sample&&(vf.visit.date||vf.questions.length||vf.needs.length
+        ||(vf.readings&&vf.readings.length));
+      if(!hasVF){ _expVF(); return; }
+      var c90=(typeof c90Load==='function')?c90Load():{start:'',days:{}};
+      var meds=(typeof mdLoad==='function')?mdLoad():{meds:[],log:[]};
+      var wm=(typeof wmLoad==='function')?wmLoad():{entries:[]};
+      var photosP=(typeof vaultAllPhotos==='function')?vaultAllPhotos():Promise.resolve([]);
+      photosP.then(function(photos){
+        var swaps=(typeof swTriedLoad==='function')?swTriedLoad():null;
+        var parts=['بيانات برنامجك الأساسية (ملفك وسجلاتك وقياساتك ومراجعاتك)',
+          'ملف زيارتي: موعدك وأسئلتك واحتياجاتك وقراءاتك زي ما سجلتها'];
+        if(c90.start||Object.keys(c90.days).length) parts.push('بيانات تحدي ٩٠ يوم وملحوظاتك');
+        if(photos&&photos.length) parts.push('صور تقدمك ('+fmt(photos.length)+' صورة)');
+        if(meds.meds.length||meds.log.length) parts.push('أسماء أدويتك ومواعيدها وسجل الأخذ والتخطي وملاحظاتك من قسم تذكير الدوا');
+        if(wm.entries.length) parts.push('قياساتك الأسبوعية وملحوظاتك');
+        if(swaps&&swaps.ids&&swaps.ids.length) parts.push('تبديلات جرّبتها النهاردة من قسم بدائل ذكية');
+        if(!window.confirm('النسخة الاحتياطية هتحتوي: '+parts.join('، وكمان ')+'. احتفظ بالملف في مكان آمن. نكمل؟')) return;
+        var data={app:'brand-product',version:APP_VERSION,exportedAt:new Date().toISOString(),
+          state:state,photos:photos,medsReminder:meds,measurementsWeekly:wm,
+          swapsTried:swaps,challenge90:c90,visitFile:vf};
+        try{
+          var blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+          var url=URL.createObjectURL(blob), a=document.createElement('a');
+          a.href=url; a.download='brand-product-backup-'+todayKey()+'.json';
+          document.body.appendChild(a); a.click();
+          setTimeout(function(){ try{ URL.revokeObjectURL(url); a.remove(); }catch(e){} },800);
+          try{ localStorage.setItem('bp_last_backup_v1',todayKey()); }catch(e){}
+          toast('نزل ملف نسختك الاحتياطية ✓ وفيه كل اللي اتقال في التأكيد — احتفظ بيه في مكان آمن');
+        }catch(e){ toast('المتصفح منع التنزيل — جرّب من كروم'); }
+      }).catch(function(){ toast('حصلت مشكلة في تجهيز النسخة — جرّب تاني'); });
+    };
+  }
+  window.addEventListener('hashchange',function(){
+    var hh=(location.hash||'').slice(1);
+    if(hh==='visitfile'&&currentPage!=='visitfile') showPage('visitfile');
+  });
+  var h0=(location.hash||'').slice(1);
+  if(h0==='visitfile') showPage('visitfile');
+  var lb=document.getElementById('lockBtn');
+  if(lb) lb.addEventListener('click',function(){
+    var tries=0, iv=setInterval(function(){
+      tries++;
+      var g=document.getElementById('lockGate');
+      if(h0==='visitfile'&&(!g||g.style.display==='none')
+         &&currentPage!=='visitfile'){ showPage('visitfile'); clearInterval(iv); }
+      if(tries>25) clearInterval(iv);
+    },1000);
+  });
+  else if(typeof currentPage!=='undefined'&&currentPage==='home'&&typeof state!=='undefined'&&state.profile) renderHome();
+})();
+</script>
+<!-- VF-END -->
 </body>
 </html>
