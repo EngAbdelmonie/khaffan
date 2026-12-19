@@ -259,7 +259,7 @@ html[data-theme="dark"] .dot.y{box-shadow:0 0 0 3px #4a3a10}
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-var APP_VERSION='2.2.0';
+var APP_VERSION='2.3.0';
 var ICONS={
 'home':'<path d="M3 10.8 12 3l9 7.8"/><path d="M5.5 9.8V20a1.5 1.5 0 0 0 1.5 1.5h3.5v-6h3v6H17a1.5 1.5 0 0 0 1.5-1.5V9.8"/>',
 'ruler':'<path d="M3.5 16.5 16.5 3.5a1.8 1.8 0 0 1 2.5 0l1.5 1.5a1.8 1.8 0 0 1 0 2.5L7.5 20.5a1.8 1.8 0 0 1-2.5 0L3.5 19a1.8 1.8 0 0 1 0-2.5z"/><path d="m8 16 1.8 1.8M11 13l1.8 1.8M14 10l1.8 1.8"/>',
@@ -347,6 +347,13 @@ var VIDEOS = [
   {id:'aL0c2eHtu4w', tag:'بيت · جذع', t:'ديد بَغ (Dead Bug) — إشارات الأمان للظهر', by:'Elite Performance Institute — طبيب أداء'},
   {id:'hqYyFo1DcL8', tag:'بيت · جذع', t:'جسر الأرداف ضمن تمارين جذع آمنة للظهر', by:'Tone and Tighten — أخصائي علاج طبيعي · الجسر من ١:٥٠'},
   {id:'0MwSmHNvo20', tag:'بيت', t:'القيام والجلوس من كرسي (قرفصاء الكرسي)', by:'Bob and Brad — علاج طبيعي · من ٢:٣٨'},
+  {id:'4ZDm5EbiFI8', tag:'جيم', t:'مدّ الأرجل (Leg Extension) — الأداء الصحيح', by:'PureGym — القناة الرسمية'},
+  {id:'lUH80pneL5w', tag:'جيم', t:'ثني الأرجل (Leg Curl) — الأداء الصحيح', by:'NASM — القناة الرسمية'},
+  {id:'SacxWpWIpIY', tag:'جيم', t:'ضغط الأكتاف بالجهاز للمبتدئين', by:'UC Davis Health — بروفيسور Keith Baar'},
+  {id:'Ed3dgjSFz88', tag:'جيم', t:'مدّ الظهر (Back Extension) — وضع الوسادة والحركة', by:'يوتيوب — فيديو توضيحي'},
+  {id:'Ufluc0D946A', tag:'بيت', t:'ضغط مائل (Incline Push-Up) — جسمك خط واحد', by:'fitman — تشريح متحرك'},
+  {id:'4oocsgoTJY0', tag:'بيت', t:'مشي في المكان (March in Place) — الأداء الصحيح', by:'Global Fitness Club'},
+  {id:'LF7kgCsneYk', tag:'بيت', t:'خطوات جانبية (Side Steps) — توازن وورك', by:'علاج طبيعي — فيديو توضيحي'},
   {id:'COO2S7lPBzA', tag:'مرونة', t:'إطالات جسم كاملة للمبتدئين — ١٠ دقائق', by:'Tone and Tighten — أخصائي علاج طبيعي'},
   {id:'Gz2ZIccRwZc', tag:'مرونة · مكتب', t:'إطالات الظهر ووضعية الجلوس لرجال المكتب', by:'Bob and Brad — علاج طبيعي'}
  ]}
@@ -730,14 +737,77 @@ function openRedFlag(){
   window.scrollTo(0,0);
 }
 
+/* ---------- فيديو لكل تمرين: تضمين رسمي يوتيوب بلا تنزيل/إعادة رفع ---------- */
+var EX_VIDEOS={
+ 'ضغط أرجل':[{id:'cDGOn-yfKJA',t:'ضغط الأرجل',by:'NASM'}],
+ 'ضغط صدر — جهاز':[{id:'sqNwDkUU_Ps',t:'ضغط الصدر بالجهاز',by:'PureGym'}],
+ 'تجديف جالس':[{id:'sP_4vybjVJs',t:'التجديف الجالس',by:'Mind Pump TV'}],
+ 'سحب علوي':[{id:'SALxEARiMkw',t:'السحب العلوي',by:'ATHLEAN-X'}],
+ 'جذع: بلانك أو جهاز بطن بوزن خفيف':[{id:'SZ1BrwiJCXY',t:'البلانك',by:'WeShape'},{id:'aL0c2eHtu4w',t:'ديد بَغ',by:'Elite Performance Institute'}],
+ 'مدّ أرجل + ثني أرجل':[{id:'4ZDm5EbiFI8',t:'مدّ الأرجل',by:'PureGym'},{id:'lUH80pneL5w',t:'ثني الأرجل',by:'NASM'}],
+ 'ضغط أكتاف — جهاز':[{id:'SacxWpWIpIY',t:'ضغط الأكتاف بالجهاز',by:'UC Davis Health'}],
+ 'سحب / تجديف كيبل':[{id:'sP_4vybjVJs',t:'تجديف الكيبل الجالس',by:'Mind Pump TV'}],
+ 'مدّ ظهر — بوزن الجسم أو خفيف':[{id:'Ed3dgjSFz88',t:'مدّ الظهر',by:'يوتيوب'}],
+ 'جذع: ديد بَغ أو بطن جهاز':[{id:'aL0c2eHtu4w',t:'ديد بَغ',by:'Elite Performance Institute'},{id:'SZ1BrwiJCXY',t:'البلانك',by:'WeShape'}],
+ 'قرفصاء الكرسي':[{id:'0MwSmHNvo20',t:'قرفصاء الكرسي',by:'Bob and Brad'}],
+ 'جسر الأرداف':[{id:'hqYyFo1DcL8',t:'جسر الأرداف',by:'Tone and Tighten'}],
+ 'البلانك':[{id:'SZ1BrwiJCXY',t:'البلانك',by:'WeShape'}],
+ 'ديد بَغ':[{id:'aL0c2eHtu4w',t:'ديد بَغ',by:'Elite Performance Institute'}],
+ 'ديد بَغ بطيء ومتحكم فيه':[{id:'aL0c2eHtu4w',t:'ديد بَغ',by:'Elite Performance Institute'}],
+ 'مشي سريع في المكان برفع ركب خفيف':[{id:'4oocsgoTJY0',t:'مشي في المكان',by:'Global Fitness Club'}],
+ 'ضغط مائل على طاولة أو كنبة':[{id:'Ufluc0D946A',t:'ضغط مائل',by:'fitman'}],
+ 'خطوات جانبية سريعة مريحة':[{id:'LF7kgCsneYk',t:'خطوات جانبية',by:'علاج طبيعي'}]
+};
+
+var EX_INFO={
+ 'ضغط أرجل':{m:'العضلة الرباعية أمام الفخذ + الأرداف والخلفية مساعدة',f:'بيض أو فراخ/سمك + بطاطس أو رز + سلطة'},
+ 'ضغط صدر — جهاز':{m:'عضلات الصدر + الكتف الأمامي والترايسبس مساعدة',f:'جبنة قريش أو زبادي أو تونة + عيش بلدي/بطاطس + خضار'},
+ 'تجديف جالس':{m:'عضلات الظهر الوسطى والمجنص + البايسبس مساعدة',f:'سردين أو فراخ أو عدس + رز + سلطة'},
+ 'سحب علوي':{m:'المجنص وعضلات الظهر + البايسبس مساعدة',f:'بيض أو لحمة/فراخ أو فول وعدس + بطاطس/عيش + خضار'},
+ 'جذع: بلانك أو جهاز بطن بوزن خفيف':{m:'عضلات البطن والجذع العميقة',f:'زبادي أو لبن أو جبنة قريش + موز/تمر باعتدال'},
+ 'مدّ أرجل + ثني أرجل':{m:'الرباعية في المدّ + الخلفية في الثني',f:'فراخ/سمك/بيض + رز أو بطاطس + سلطة'},
+ 'ضغط أكتاف — جهاز':{m:'عضلات الكتف + الترايسبس مساعدة',f:'بيض أو جبنة قريش أو تونة + عيش/بطاطس + خضار'},
+ 'سحب / تجديف كيبل':{m:'المجنص والظهر الأوسط + البايسبس مساعدة',f:'سردين أو فراخ أو عدس + رز + سلطة'},
+ 'مدّ ظهر — بوزن الجسم أو خفيف':{m:'الأرداف والخلفية وعضلات أسفل الظهر',f:'بيض أو سمك أو فول + بطاطس/عيش + خضار'},
+ 'جذع: ديد بَغ أو بطن جهاز':{m:'عضلات البطن والجذع العميقة',f:'زبادي أو لبن أو جبنة قريش + موز/تمر باعتدال'},
+ 'قرفصاء الكرسي':{m:'الرباعية والأرداف',f:'بيض أو فراخ أو عدس + بطاطس/رز + سلطة'},
+ 'جسر الأرداف':{m:'الأرداف + الخلفية مساعدة',f:'زبادي/بيض/فراخ + بطاطس أو عيش + خضار'},
+ 'البلانك':{m:'عضلات البطن والجذع والكتف',f:'جبنة قريش أو زبادي + موز/تمر باعتدال'},
+ 'ديد بَغ':{m:'عضلات البطن العميقة والجذع',f:'لبن أو زبادي أو بيض + فاكهة باعتدال'},
+ 'ديد بَغ بطيء ومتحكم فيه':{m:'عضلات البطن العميقة والجذع',f:'لبن أو زبادي أو بيض + فاكهة باعتدال'},
+ 'مشي سريع في المكان برفع ركب خفيف':{m:'عضلات الورك والساق والقلب والتنفس',f:'موز/تمر باعتدال قبلها إن جعان + مية، وبعدها وجبة بروتين عادية'},
+ 'ضغط مائل على طاولة أو كنبة':{m:'الصدر + الكتف الأمامي والترايسبس',f:'تونة أو بيض أو جبنة قريش + عيش/بطاطس + خضار'},
+ 'خطوات جانبية سريعة مريحة':{m:'الأرداف الجانبية وعضلات الورك والساق',f:'زبادي/بيض/عدس + بطاطس أو رز + سلطة'}
+};
+function exInfoHTML(name){
+ var x=EX_INFO[name]; if(!x) return '';
+ return '<div class="note" style="margin-top:10px;text-align:start"><b>العضلة:</b> '+esc(x.m)+'<br><b>أكل يدعم الاستشفاء:</b> '+esc(x.f)+'<br><b>التوقيت ببساطة:</b> قبل التمرين بساعة–ساعتين وجبة خفيفة فيها نشويات وبروتين لو جعان، وبعده وجبة عادية فيها بروتين كويس (تقريبًا ٢٠–٤٠ جم) ونشويات ومية. الأهم مجموع بروتين اليوم وتوزيعه، ومفيش أكلة بتروح لعضلة بعينها. لو عندك حالة صحية أو دوا، اسأل طبيبك عن كمية البروتين المناسبة.</div>';
+}
+function exVideoHTML(name){
+ var arr=EX_VIDEOS[name]||[]; if(!arr.length) return '';
+ return '<div>'+arr.map(function(v){ return '<button type="button" class="vidbtn" onclick="openExVideo(\''+v.id+'\',\''+esc(v.t)+'\',\''+esc(v.by)+'\')">'+ic('play',19)+' شوف فيديو: '+esc(v.t)+'</button>'; }).join('')+'</div>';
+}
+function openExVideo(id,title,by){
+ closeExVideo();
+ var d=document.createElement('div'); d.id='exVideoModal'; d.className='vidmodal';
+ d.innerHTML='<div class="vidbox"><div style="display:flex;align-items:center;gap:10px"><b style="flex:1;font-size:20px">'+esc(title)+'</b><button type="button" onclick="closeExVideo()">إغلاق ✕</button></div>'
+  +'<div class="muted" style="margin:6px 0 10px">المصدر: '+esc(by)+' على يوتيوب — تشغيل مضمّن رسمي من يوتيوب، بلا تنزيل. نفّذ بجرعة برنامجك لا بجرعة الفيديو، وألم مفصل = وقف فورًا.</div>'
+  +'<iframe class="vidframe" src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" title="'+esc(title)+'" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+  +'<div style="margin-top:10px"><a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener">لو الفيديو ما اشتغلش هنا، افتحه مباشرة على يوتيوب ↗</a></div></div>';
+ d.addEventListener('click',function(e){ if(e.target===d) closeExVideo(); });
+ document.body.appendChild(d);
+}
+function closeExVideo(){ var d=$('exVideoModal'); if(d) d.remove(); }
 /* ---------- الفيديوهات ---------- */
 function renderVideos(){
   var el=$('page-videos');
-  var h='<h2 class="ptitle">'+ic('play',26)+' الفيديوهات التعليمية</h2><div class="note" style="margin-top:0"><b>إزاي تستخدمها؟</b> قبل أي تمرين جديد لأول مرة، شوف فيديوهه مرة واحدة بتركيز — وبعدين نفّذ بجرعة ومرحلة دليلك، مش بجرعة الفيديو. وأي فيديو يقترح حاجة تخالف قواعد الأمان في دليلك، سيبه فورًا. الضغط على أي فيديو يفتحه في يوتيوب.</div>';
+  var h='<h2 class="ptitle">'+ic('play',26)+' الفيديوهات التعليمية</h2><div class="note" style="margin-top:0"><b>إزاي تستخدمها؟</b> قبل أي تمرين جديد لأول مرة، شوف فيديوهه مرة واحدة بتركيز — وبعدين نفّذ بجرعة ومرحلة دليلك، مش بجرعة الفيديو. وأي فيديو يقترح حاجة تخالف قواعد الأمان في دليلك، سيبه فورًا. الضغط على أي فيديو يشغّله هنا بتضمين يوتيوب الرسمي، وكل تمرين في الجيم والبيت له زر فيديو تحته.</div>';
+  h+='<h3 style="color:var(--green);margin:18px 2px 2px">ملف كل تمرين وعضلته وأكله</h3><div class="muted">كل تمرين: فيديو واضح + العضلة + أكل بيتي يدعم الاستشفاء. المصادر: موقف ISSN للبروتين والتمرين ٢٠١٧، وموقف ACSM/AND/DC للتغذية والأداء ٢٠١٦.</div>';
+  Object.keys(EX_INFO).forEach(function(name){ h+='<div class="card"><h3>'+esc(name)+'</h3>'+exVideoHTML(name)+exInfoHTML(name)+'</div>'; });
   VIDEOS.forEach(function(g){
     h+='<h3 style="color:var(--green);margin:18px 2px 2px">'+esc(g.group)+'</h3><div class="muted">'+esc(g.sub)+'</div>';
     g.items.forEach(function(v){
-      h+='<a class="vid" href="https://www.youtube.com/watch?v='+v.id+'" target="_blank" rel="noopener"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""><span><span class="tag">'+esc(v.tag)+'</span><b>'+esc(v.t)+'</b><span>'+esc(v.by)+'</span></span></a>';
+      h+='<a class="vid" href="https://www.youtube.com/watch?v='+v.id+'" onclick="openExVideo(\''+v.id+'\',\''+esc(v.t)+'\',\''+esc(v.by)+'\');return false;"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""><span><span class="tag">'+esc(v.tag)+'</span><b>'+esc(v.t)+'</b><span>'+esc(v.by)+'</span></span></a>';
     });
   });
   el.innerHTML=h;
@@ -1670,6 +1740,7 @@ var CIRCUIT=[
 ];
 function openWorkout(){
   WO={mode:'res', intId:null, t0:0, elapsed:0, running:false, restInt:null, exIdx:0, checked:{}, circuit:null, phaseEnd:0, phaseInt:null};
+  try{ var rd=JSON.parse(localStorage.getItem('khaffan_res_draft')||'null'); if(rd&&rd.date===todayKey()&&rd.checked){ WO.checked=rd.checked; WO.elapsed=+rd.elapsed||0; } }catch(e){}
   var h='<div class="wrap"><button class="ghost" onclick="stopWorkout()">'+ic('back',19)+' إغلاق</button>'
     +'<h2 class="ptitle">'+ic('dumbbell',22)+' مؤقّت تمريني</h2>'
     +'<div style="display:flex;gap:8px"><button class="modebtn" style="flex:1" id="woTabRes" onclick="woTab(\'res\')">'+ic('dumbbell',19)+' جلسة المقاومة</button>'
@@ -1704,7 +1775,9 @@ function renderRes(){
       +'<div class="nbody"><div class="muted">التمرين الحالي · '+fmt(cur+1)+' من '+fmt(RES_EX.length)+'</div>'
       +'<div class="nname">'+esc(ex.n)+'</div><div style="font-size:18.5px">'+esc(ex.d)+'</div>'
       +'<div class="pbar" style="margin-top:10px"><i style="width:'+Math.round(doneN/RES_EX.length*100)+'%"></i></div>'
+       +exVideoHTML(ex.n)+exInfoHTML(ex.n)
       +'<button class="cta big" onclick="resDone('+cur+')">خلّصته ✓</button>'
+      +'<div class="exstatus" role="status" aria-live="polite">'+(doneN?('اتسجل ✓ خلّصت '+fmt(doneN)+' من '+fmt(RES_EX.length)+' تمارين — فاضل '+fmt(RES_EX.length-doneN)):'لسه ما خلّصتش تمرين — دوس «خلّصته» وهيظهر تأكيدك هنا فورًا')+'</div>'
       +(nxt?'<div class="nextline">'+ic('play',18)+'<span>التالي: <b>'+esc(nxt.n)+'</b> · '+esc(nxt.d)+'</span></div>':'<div class="nextline">'+ic('flag',18)+'<span>ده آخر تمرين — خطوة أخيرة يا بطل</span></div>')
       +'</div></div>';
   } else {
@@ -1713,8 +1786,8 @@ function renderRes(){
   h+='<div class="card"><div class="bigtime" id="woTime">'+mmss(WO.elapsed)+'</div>'
     +'<div class="muted" style="text-align:center">جلسة البيت بوزن الجسم — خلّص تمرين ودوس «خلّصته» والراحة هتبدأ لوحدها (٦٠ ثانية). القائمة الكاملة تحت لو عايز تقفز لأي تمرين.</div>';
   RES_EX.forEach(function(ex,i){
-    h+='<div class="entry"><span>'+(WO.checked[i]?ic('check',19)+' ':'')+'<b>'+esc(ex.n)+'</b> <span class="muted">'+esc(ex.d)+'</span></span>'
-      +(WO.checked[i]?'':'<button type="button" onclick="resDone('+i+')">خلّصته ✓</button>')+'</div>';
+    h+='<div class="entry"><span>'+(WO.checked[i]?ic('check',19)+' ':'')+'<b>'+esc(ex.n)+'</b> <span class="muted">'+esc(ex.d)+'</span>'+exVideoHTML(ex.n)+exInfoHTML(ex.n)+'</span>'
+      +(WO.checked[i]?'<b style="color:var(--green)">تم ✓ اتسجل</b>':'<button type="button" onclick="resDone('+i+')">خلّصته ✓</button>')+'</div>';
   });
   h+='<div id="woRest"></div>'
     +'<button class="solid big" onclick="woClockStart()">▶ ابدأ/كمّل العدّاد</button>'
@@ -1724,6 +1797,8 @@ function renderRes(){
 }
 function resDone(i){
   WO.checked[i]=true; woClockStart(); buzz(80); beep(880,0.12);
+  try{ localStorage.setItem('khaffan_res_draft',JSON.stringify({date:todayKey(),checked:WO.checked,elapsed:WO.elapsed})); }catch(e){}
+  toast('اتسجل ✓ '+RES_EX[i].n+' — خلّصت '+fmt(Object.keys(WO.checked).length)+' من '+fmt(RES_EX.length));
   renderRes();
   var left=60, box=$('woRest');
   if(box){ box.innerHTML='<div class="note">راحة: <b id="woRestN">٦٠</b> ثانية — نفَس عميق، والتمرين الجاي بيستناك</div>'; }
@@ -1757,7 +1832,7 @@ function saveResSession(score){
   if(WO.saved) return; WO.saved=true;
   v2().sessions.push({id:newSesId(), date:todayKey(), type:'home', source:'timer', durMin:Math.round(WO.elapsed/6)/10, distKm:null, steps:null, avgSpeed:null, score:score});
   if(window.PROG_CTX){ v2().sessions[v2().sessions.length-1].prog=window.PROG_CTX; window.PROG_CTX=null; }
-  v2save(); toast('اتسجلت الجلسة بتقييم '+fmt(score)+'/١٠'); v2CheckBadges(); closeV2(); showPage('measure');
+  try{ localStorage.removeItem('khaffan_res_draft'); }catch(e){} v2save(); toast('اتسجلت الجلسة بتقييم '+fmt(score)+'/١٠'); v2CheckBadges(); closeV2(); showPage('measure');
 }
 function renderCircuitSetup(){
   var wk=programmeWeek();
@@ -1765,6 +1840,7 @@ function renderCircuitSetup(){
   var h='<div class="card"><h3>'+ic('flame',22)+' دائرة الحرق المنزلية — من كتابك بالحرف</h3>'
     +'<div class="muted">٦ محطات · ٤٠ ثانية شغل و٢٠ ثانية راحة · بين الجولات دقيقة مشي هادئ · الشدة RPE ٦–٧ (بتتنفس بسرعة وتقدر تقول كلمات متقطعة). ألم مفصل = المحطة تقف فورًا.</div>'
     +'<label>عدد الجولات</label><select id="cirRounds" class="v2sel"><option value="3"'+(defRounds===3?' selected':'')+'>٣ جولات (الأسابيع ١–٤)</option><option value="4"'+(defRounds===4?' selected':'')+'>٤ جولات (من الأسبوع ٥)</option></select>'
+    +CIRCUIT.map(function(st){ return '<div class="entry"><span><b>'+esc(st.n)+'</b>'+exVideoHTML(st.n)+'</span></div>'; }).join('')
     +'<button class="cta big" onclick="startCircuit()">▶ ابدأ الدائرة</button></div>';
   $('woBody').innerHTML=h;
 }
@@ -1810,7 +1886,7 @@ function renderPhase(){
     +(ph.img?'<img class="phaseimg" src="'+ph.img+'" alt="">':'<div class="phasemedal" style="background:'+(colors[ph.kind]||'#0c3b2e')+'1f;color:'+(colors[ph.kind]||'var(--green)')+'">'+ic(medalIcon,54)+'</div>')
     +'<div style="font-size:27px;font-weight:900;color:'+(colors[ph.kind]||'var(--green)')+';line-height:1.45;min-height:78px">'+esc(ph.label)+'</div>'
     +'<div class="bigtime" id="cirLeft">'+fmt(ph.sec)+'</div>'
-    +'<div class="muted">ثانية</div>'
+    +'<div class="muted">ثانية</div>'+(ph.kind==='work'?exVideoHTML(ph.label)+exInfoHTML(ph.label):'')
     +(nxt?'<div class="nextline" style="text-align:start">'+ic('play',18)+'<span>التالي: <b>'+esc(nxt.label)+'</b></span></div>':'<div class="nextline" style="text-align:start">'+ic('flag',18)+'<span>دي آخر مرحلة — خطوة أخيرة يا بطل</span></div>')
     +'<div style="display:flex;gap:8px;margin-top:10px"><button style="flex:1" onclick="skipPhase()">⏭ تخطي</button>'
     +'<button style="flex:1" onclick="stopWorkout()">⏹ إنهاء</button></div></div>';
@@ -2640,6 +2716,11 @@ openStageCelebration=function(st){ _openStageCelebrationElite(st); confettiBurst
 .setchip{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;margin:2px;font-weight:bold;font-size:15.5px}
 .setchip.done{background:var(--green);border-color:var(--green);color:#fff}
 .setchip.now{border-color:var(--orange);color:var(--orange-deep)}
+.exstatus{margin-top:10px;padding:12px 14px;border:2px solid var(--green);background:var(--green-soft);border-radius:14px;font-size:18px;font-weight:900;color:var(--green);text-align:center}
+.vidbtn{display:inline-flex;align-items:center;gap:6px;margin:8px 2px 0;padding:10px 14px;border:2px solid var(--green);border-radius:999px;background:#fff;color:var(--green);font-weight:900;font-size:16px;min-height:48px}
+.vidmodal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:14px}
+.vidbox{background:#fff;border-radius:18px;max-width:860px;width:100%;padding:14px;max-height:94vh;overflow:auto}
+.vidframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
 </style>
 <script>
 /* ================= v2.4 — مكتبة البرامج: مشي · جري · قوة · برنامجي الخاص (بيانات على الجهاز فقط) ================= */
@@ -3082,6 +3163,7 @@ function gymClockStop(){ if(!GP) return; GP.running=false; if(GP.intId) clearInt
 function openGymPlayer(){
   var routine=gymNextRoutine();
   GP={routine:routine, list:(routine==='أ'?GYM_A:GYM_B), phase:GYM_PHASES[gymPhaseIdx()], setsDone:{}, elapsed:0, running:false, intId:null, restInt:null, t0:0};
+  try{ var gd=JSON.parse(localStorage.getItem('khaffan_gym_draft')||'null'); if(gd&&gd.date===todayKey()&&gd.routine===routine&&gd.setsDone){ GP.setsDone=gd.setsDone; GP.elapsed=+gd.elapsed||0; } }catch(e){}
   var h='<div class="wrap"><button class="ghost" onclick="stopGymPlayer()">'+ic('back',19)+' إغلاق</button>'
     +'<h2 class="ptitle">'+ic('dumbbell',24)+' جلسة الجيم — روتين '+routine+'</h2>'
     +'<div class="note" style="margin-top:0">قبل ما تبدأ: <b>إحماء الكتاب الرسمي ٥–٧ دقائق</b> — مشي سريع أو دراجة ٣ دقائق برتم متصاعد، دوائر ذراعين ١٠ وكتف وورك، قرفصاء بوزن الجسم ٨ ببطء، ومجموعة إحماء خفيفة جدًا بأول تمرين. زفير مع الجهد، والشكل السليم قبل الوزن دائمًا — <b>ألم مفصل = وقف فورًا</b>.</div>'
@@ -3100,7 +3182,9 @@ function renderGym(){
       +'<div class="nname">'+esc(ex.n)+'</div><div style="font-size:18.5px">'+esc(ex.e)+' · '+fmt(ph.sets)+' مجموعات × '+ph.reps+' تكرار · شدة RPE '+ph.rpe+'</div>'
       +'<div style="margin:10px 0">'+chips+'</div>'
       +'<div class="pbar" style="margin-top:6px"><i style="width:'+Math.round(doneSets/ph.sets*100)+'%"></i></div>'
+       +exVideoHTML(ex.n)+exInfoHTML(ex.n)
       +'<button class="cta big" onclick="gymSetDone('+cur+')">خلّصت المجموعة ✓</button>'
+      +'<div class="exstatus" role="status" aria-live="polite">'+(doneSets?('اتسجلت ✓ '+fmt(doneSets)+' من '+fmt(ph.sets)+' مجموعات في «'+esc(ex.n)+'» — فاضل '+fmt(ph.sets-doneSets)):'لسه ما سجلتش مجموعة في «'+esc(ex.n)+'» — دوس الزر وهيظهر تأكيدك هنا فورًا')+'</div>'
       +(nxt?'<div class="nextline">'+ic('play',18)+'<span>التالي: <b>'+esc(nxt.n)+'</b></span></div>':'<div class="nextline">'+ic('flag',18)+'<span>ده آخر تمرين — خطوة أخيرة يا بطل</span></div>')
       +'</div></div>';
   } else {
@@ -3110,7 +3194,7 @@ function renderGym(){
     +'<div class="muted" style="text-align:center">دوس «خلّصت المجموعة» أول ما تخلّصها — الراحة ('+fmt(ph.rest)+' ثانية) هتبدأ لوحدها. واكتب الوزن اللي استخدمته في سجل جلستك: قاعدة الاثنين بتشتغل بالأرقام مش بالتخمين.</div>';
   list.forEach(function(ex,i){
     var d=GP.setsDone[i]||0;
-    h+='<div class="entry"><span>'+(d>=ph.sets?ic('check',19)+' ':'')+'<b>'+esc(ex.n)+'</b> <span class="muted">'+esc(ex.e)+'</span></span><span>'+fmt(d)+'/'+fmt(ph.sets)+' مجموعات</span></div>';
+    h+='<div class="entry"><span>'+(d>=ph.sets?ic('check',19)+' ':'')+'<b>'+esc(ex.n)+'</b> <span class="muted">'+esc(ex.e)+'</span>'+exVideoHTML(ex.n)+exInfoHTML(ex.n)+'</span><span><b>'+fmt(d)+'/'+fmt(ph.sets)+' مجموعات</b>'+(d>=ph.sets?'<br><b style="color:var(--green)">تم ✓ اتسجل</b>':'')+'</span></div>';
   });
   h+='<div id="gymRest"></div>'
     +'<button class="solid big" onclick="gymClockStart()">▶ ابدأ/كمّل العدّاد</button>'
@@ -3121,6 +3205,8 @@ function gymSetDone(i){
   if(!GP) return;
   GP.setsDone[i]=(GP.setsDone[i]||0)+1;
   gymClockStart(); buzz(80); beep(880,0.12);
+  try{ localStorage.setItem('khaffan_gym_draft',JSON.stringify({date:todayKey(),routine:GP.routine,setsDone:GP.setsDone,elapsed:GP.elapsed})); }catch(e){}
+  toast('اتسجلت ✓ مجموعة '+fmt(GP.setsDone[i])+' من '+fmt(GP.phase.sets)+' — '+GP.list[i].n);
   var ph=GP.phase;
   var allDone=GP.list.every(function(ex,j){ return (GP.setsDone[j]||0)>=ph.sets; });
   renderGym();
@@ -3150,7 +3236,7 @@ function finishGym(){
 function saveGymSession(score){
   if(!GP) return;
   v2().sessions.push({id:newSesId(), date:todayKey(), type:'gym', source:'timer', durMin:Math.round(GP.elapsed/6)/10, distKm:null, steps:null, avgSpeed:null, score:score, prog:'gym', routine:GP.routine});
-  GP=null; v2save(); toast('اتسجلت جلسة الجيم ✓'); v2CheckBadges(); closeV2(); showPage('library');
+  try{ localStorage.removeItem('khaffan_gym_draft'); }catch(e){} GP=null; v2save(); toast('اتسجلت جلسة الجيم ✓'); v2CheckBadges(); closeV2(); showPage('library');
 }
 function stopGymPlayer(){ gymClockStop(); if(GP&&GP.restInt) clearInterval(GP.restInt); GP=null; releaseAwake(); closeV2(); }
 
