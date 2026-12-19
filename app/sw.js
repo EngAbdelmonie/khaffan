@@ -1,7 +1,7 @@
 // Service Worker — خفّان (نسخة المنتج التجارية)
 // PWA: تخزين هيكل التطبيق للعمل دون اتصال. بيانات المستخدم الصحية كلها في localStorage على جهازه فقط — لا تُرسل لأي مكان.
 // طلبات خارجية (YouTube وصور مصغّراته) لا تُخزَّن أبدًا — تمر مباشرة للشبكة.
-var CACHE = 'brand-product-v14';
+var CACHE = 'brand-product-v15';
 var CORE = [
   './',
   './index.html',
@@ -57,7 +57,7 @@ self.addEventListener('fetch', function (e) {
   // تنقّل الصفحات: الشبكة أولًا (أحدث نسخة دائمًا)، وعند انقطاعها النسخة المخزنة
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'no-store' }).then(function (res) {
         if (res && res.ok) {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
