@@ -3,7 +3,7 @@
 try{Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('khaffan-forced-')===0)sessionStorage.removeItem(k);});}catch(e){}
 if(window.caches)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}).catch(function(){}));
 if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}).catch(function(){}));
-Promise.all(jobs).then(function(){location.replace('../app2/?v=2.4.1&t='+Date.now());});
-setTimeout(function(){location.replace('../app2/?v=2.4.1&t='+Date.now());},4000);
+Promise.all(jobs).then(function(){location.replace('../app2/?v=2.4.2&t='+Date.now());});
+setTimeout(function(){location.replace('../app2/?v=2.4.2&t='+Date.now());},4000);
 })();
 </script></body></html>
