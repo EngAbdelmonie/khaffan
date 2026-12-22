@@ -259,7 +259,7 @@ html[data-theme="dark"] .dot.y{box-shadow:0 0 0 3px #4a3a10}
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-var APP_VERSION='2.3.6';
+var APP_VERSION='2.4.0';
 var ICONS={
 'home':'<path d="M3 10.8 12 3l9 7.8"/><path d="M5.5 9.8V20a1.5 1.5 0 0 0 1.5 1.5h3.5v-6h3v6H17a1.5 1.5 0 0 0 1.5-1.5V9.8"/>',
 'ruler':'<path d="M3.5 16.5 16.5 3.5a1.8 1.8 0 0 1 2.5 0l1.5 1.5a1.8 1.8 0 0 1 0 2.5L7.5 20.5a1.8 1.8 0 0 1-2.5 0L3.5 19a1.8 1.8 0 0 1 0-2.5z"/><path d="m8 16 1.8 1.8M11 13l1.8 1.8M14 10l1.8 1.8"/>',
@@ -430,7 +430,8 @@ function sanitizeLogs(logs){
   Object.keys(logs).forEach(function(k){
     if(!validDateKey(k)) return;
     var L=logs[k]; if(!isPlainObj(L)) return;
-    var rec={ walk:!!L.walk, water:!!L.water, sleep:!!L.sleep };
+    var rec={ walk:!!L.walk, water:!!L.water, sleep:!!L.sleep, plate:!!L.plate };
+    if(L.mode==='guest'||L.mode==='off') rec.mode=L.mode;
     var wm=clampNum(L.waterMl,0,20000); if(wm!=null) rec.waterMl=wm;
     var sh=clampNum(L.sleepH,0,24); if(sh!=null) rec.sleepH=sh;
     out[k]=rec;
@@ -7165,5 +7166,195 @@ renderHome=function(){ _rhSimple(); if(!state.profile) return; try{ simpleHome()
 if(typeof currentPage!=='undefined'&&currentPage==='home'&&state.profile) renderHome();
 </script>
 <!-- /HOME-REDESIGN -->
+<!-- GLOBAL-FEATURES 2026-12-22: يومي في دقيقة + معزوم/يوم لخبط + ملخص أسبوعي + بحث أكل + تذكير محلي (أصلي، بلا عدّ أساسي، بيانات جهاز) -->
+<style>
+.gf-card{background:linear-gradient(160deg,#0E5C43,#0A2E23);color:#F4EFE6;border-radius:22px;padding:16px;margin:10px 0;box-shadow:var(--sh-card)}
+.gf-card h3{margin:0 0 4px;font-size:20px;color:#fff}
+.gf-sub{opacity:.88;font-size:14.5px;line-height:1.7}
+.gf-lesson{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:12px 14px;margin:12px 0;line-height:1.8}
+.gf-lesson b{color:#FFD9A8}
+.gf-taps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.gf-tap{border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;border-radius:16px;padding:12px 4px;font-family:inherit;font-size:16px;font-weight:bold;cursor:pointer;min-height:64px}
+.gf-tap small{display:block;font-weight:normal;font-size:12px;opacity:.85;margin-top:2px}
+.gf-tap.on{background:#E8A33D;border-color:#E8A33D;color:#2A1A05}
+.gf-bar{height:10px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin:8px 0}
+.gf-bar i{display:block;height:100%;background:#E8A33D;border-radius:99px;transition:width .3s}
+.gf-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.gf-btn{flex:1;min-width:140px;border:none;border-radius:14px;padding:12px;font-family:inherit;font-size:15.5px;font-weight:bold;cursor:pointer;background:#FFF3E2;color:#5b3a12;min-height:48px}
+.gf-btn.ghost2{background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff}
+.gf-panel{display:none;background:#FFFDF9;color:var(--ink);border-radius:16px;padding:14px;margin-top:12px;line-height:1.85}
+.gf-panel.on{display:block}
+.gf-panel h4{margin:0 0 6px;color:var(--green)}
+.gf-panel ol{margin:6px 0;padding-inline-start:20px}
+.gf-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}
+.gf-day{text-align:center;font-size:11.5px;color:var(--muted)}
+.gf-day .gf-dot{width:30px;height:30px;margin:0 auto 3px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;background:#fff}
+.gf-day.full .gf-dot{background:#0E5C43;color:#fff;border-color:#0E5C43}
+.gf-day.part .gf-dot{background:#FFE3B8;border-color:#E8A33D}
+.gf-day.mode .gf-dot{background:#E7DFF5;border-color:#8B7BB8}
+.gf-search{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-family:inherit;font-size:16px;margin:6px 0}
+.gf-food{border-bottom:1px dashed var(--line);padding:8px 0}
+.gf-food small{color:var(--muted);display:block;line-height:1.6}
+.gf-lang{float:inline-end;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:99px;padding:4px 14px;font-family:inherit;font-weight:bold;cursor:pointer;min-height:36px}
+.gf-card[dir="ltr"]{text-align:left}
+html[data-theme="dark"] .gf-panel{background:#2A211A}
+@media(max-width:380px){.gf-tap{font-size:14.5px}.gf-day .gf-dot{width:26px;height:26px}}
+</style>
+<script>
+(function(){
+var GF_LESSONS=[
+ {ar:['صحنك يبدأ بالخضار','املأ نص صحنك خضار وسلطة الأول، وبعدين كمّل البروتين والنشويات. الترتيب ده بيخلي الصحن يشبع من غير عدّ.','اغرف الخضار أول حاجة في وجبتك الجاية'],
+  en:['Start your plate with vegetables','Fill half your plate with vegetables and salad first, then add protein and carbs. Order helps you feel full without counting.','Serve vegetables first at your next meal']},
+ {ar:['البروتين صاحبك','بيضة، قريش، زبادي، فراخ، سردين أو عدس في كل وجبة رئيسية. البروتين بيقلل الجوع بين الوجبات.','ضيف مصدر بروتين من البيت لفطارك'],
+  en:['Protein is your friend','Egg, cottage cheese, yoghurt, chicken, sardines or lentils at each main meal. Protein keeps hunger away between meals.','Add a home protein source to breakfast']},
+ {ar:['امشِ بعد الأكل','عشر دقايق مشي هادي بعد الوجبة الكبيرة عادة صغيرة بتفرق في الهضم والطاقة، ومن غير ما تحتاج جيم.','امشِ ١٠ دقايق بعد غداك'],
+  en:['Walk after eating','A gentle 10-minute walk after your main meal is a small habit that helps digestion and energy, no gym needed.','Walk 10 minutes after lunch']},
+ {ar:['المية قبل الوجبة','كوباية مية قبل الأكل بربع ساعة بتخليك تبدأ وانت مش عطشان ومتخيله جوع.','اشرب كوباية مية قبل وجبتك الجاية'],
+  en:['Water before the meal','A glass of water 15 minutes before eating stops thirst dressing up as hunger.','Drink a glass of water before your next meal']},
+ {ar:['نام عشان تشبع','النوم القليل بيزوّد اشتهاء الحلويات تاني يوم. سبع ساعات نوم جزء من خطتك مش رفاهية.','اقفل المطبخ قبل نومك بساعتين'],
+  en:['Sleep to feel full','Short sleep raises next-day cravings. Seven hours of sleep is part of your plan, not a luxury.','Close the kitchen two hours before bed']},
+ {ar:['اغرف مرة واحدة','اغرف صحنك مرة واحدة من الحلة واقعد بعيد عنها. لو لسه جعان بعد عشر دقايق، قرر بهدوء.','اغرف مرة واحدة في وجبتك الجاية'],
+  en:['Serve once','Serve your plate once from the pot and sit away from it. Still hungry after ten minutes? Decide calmly.','Serve once at your next meal']},
+ {ar:['يوم لخبط مش أسبوع ضاع','لخبطة يوم واحد ما بتلغيش أسبوعك. اللي بيفرق إن الوجبة اللي بعدها ترجع عادية، من غير تعويض ولا جلد.','وجبتك الجاية عادية بنظام الصحن'],
+  en:['One off day is not a lost week','One messy day does not cancel your week. What matters is the next meal being normal again, no punishment.','Make your next meal a normal plate']},
+ {ar:['السلطة مش ديكور','خيار وطماطم وخس وليمون: حجم كبير وسعرات قليلة وبيملأ الصحن. خليها جاهزة في التلاجة.','جهّز علبة سلطة لتلاجتك'],
+  en:['Salad is not decoration','Cucumber, tomato, lettuce and lemon: big volume, light, fills the plate. Keep it ready in the fridge.','Prep a salad box for your fridge']},
+ {ar:['الحلو له مكان','مش لازم تحرم نفسك: قطعة صغيرة بعد وجبة مشبعة أحسن من منع كامل ينفجر آخر الأسبوع.','لو نفسك في حلو، خده بعد الغدا مش على جوع'],
+  en:['Dessert has a place','No need for total bans: a small piece after a filling meal beats a ban that explodes at the weekend.','If you want dessert, have it after lunch, not hungry']},
+ {ar:['راجع صحنك بصورة','صوّر صحنك قبل الأكل مرة في الأسبوع وبص على النسب: نص خضار، ربع بروتين، ربع نشويات.','صوّر صحنك النهارده وقارن النسب'],
+  en:['Review your plate with a photo','Photograph your plate once a week and check the ratios: half vegetables, quarter protein, quarter carbs.','Photo your plate today and check ratios']},
+ {ar:['الفطار البروتيني','فول أو بيض أو قريش في الفطار بيخليك توصل للغدا من غير نقنقة.','خلي فطار بكرة فيه بروتين واضح'],
+  en:['A protein breakfast','Beans, eggs or cottage cheese at breakfast gets you to lunch without snacking.','Make tomorrow\u2019s breakfast clearly protein-based']},
+ {ar:['خطوة صغيرة ثابتة','عادة واحدة صغيرة كل يوم بتغلب حماس أسبوع وينطفي. اختر خطوة تقدر تكررها وانت تعبان.','اختر خطوتك الصغيرة واعملها النهارده'],
+  en:['One small steady step','One small daily habit beats a week of enthusiasm that fades. Pick a step you can repeat when tired.','Pick your small step and do it today']},
+ {ar:['العزومة لها خطة','قبل العزومة: سناك بروتين خفيف، وفيها صحن واحد يبدأ بالسلطة وحاجة بتحبها تستمتع بيها.','فعّل وضع معزوم قبل ما تروح'],
+  en:['Gatherings have a plan','Before a gathering: a light protein snack; there: one plate starting with salad plus one thing you love.','Turn on Guest mode before you go']},
+ {ar:['قيس عشان تعرف، مش عشان تحاكم','القياس الأسبوعي معلومة للاتجاه، مش حكم على يومك. الحكم على متوسط ٣–٤ أسابيع.','سجّل قياسك الأسبوعي في يومه الثابت'],
+  en:['Measure to know, not to judge','The weekly measurement is trend information, not a verdict on your day. Judge the 3\u20134 week average.','Log your weekly measurement on its fixed day']}
+];
+var GF_FOODS=[
+ ['فول مدمس','بروتين نباتي يشبع: ربع الصحن مع سلطة وعيش بلدي صغير','Foul (fava beans)','Filling plant protein: quarter plate with salad and a small baladi bread'],
+ ['بيض مسلوق','بروتين سهل: بيضتين مع خضار وعيش صغير فطار مشبع','Boiled eggs','Easy protein: two eggs with vegetables and small bread, a filling breakfast'],
+ ['جبن قريش','بروتين خفيف: مع طماطم وخيار وكمون','Cottage cheese (qareesh)','Light protein: with tomato, cucumber and cumin'],
+ ['زبادي طبيعي','سناك أو عشا خفيف، وبديل حلو للحلويات مع فاكهة','Plain yoghurt','Snack or light dinner, a sweet alternative with fruit'],
+ ['فراخ مشوية أو مسلوقة','ربع الصحن بروتين، من غير جلد','Grilled or boiled chicken','Quarter plate protein, skinless'],
+ ['سردين معلب','بروتين وأوميغا: صفيه من الزيت وكل مع سلطة وليمون','Canned sardines','Protein and omega: drain the oil, eat with salad and lemon'],
+ ['عدس','شوربة أو فتة: بروتين وألياف من أكل البيت','Lentils','Soup or fatta: protein and fibre from home food'],
+ ['كشري','من نفس الحلة: زوّد العدس والحمص والسلطة وقلل الرز والمكرونة في صحنك','Koshary','From the same pot: more lentils, chickpeas and salad, less rice and pasta on your plate'],
+ ['ملوخية','نص الصحن مع فراخ وربع رز: وجبة بيت كاملة','Molokhia','Half plate with chicken and quarter rice: a complete home meal'],
+ ['رز أبيض','ربع الصحن بس، والباقي خضار وبروتين','White rice','Quarter plate only, the rest vegetables and protein'],
+ ['عيش بلدي','رغيف صغير يكفي لما الصحن مليان خضار وبروتين','Baladi bread','A small loaf is enough when the plate is full of vegetables and protein'],
+ ['بطاطس','فرن أو مسلوقة ربع صحن، أخف من المقلية','Potatoes','Baked or boiled, quarter plate, lighter than fried'],
+ ['سلطة خضراء','نص الصحن: خيار وطماطم وخس وليمون','Green salad','Half the plate: cucumber, tomato, lettuce and lemon'],
+ ['تمر','٣–٥ حبات مع قهوة أو قبل التمرين، مش علبة مفتوحة','Dates','3\u20135 pieces with coffee or before training, not an open box'],
+ ['مكسرات ولب','قبضة صغيرة في طبق، مش من الكيس','Nuts and seeds','A small handful in a dish, not from the bag'],
+ ['مشروب غازي','للعزومة بس، والأصل مية أو شاي من غير سكر','Soda','For gatherings only; the default is water or unsweetened tea']
+];
+var GF_T={
+ ar:{title:'يومي في دقيقة',sub:'درس صغير وخطوة واحدة و٣ نقرات — وخلص يومك',lesson:'درس النهارده',action:'خطوتك:',plate:'صحني',plateS:'نص خضار · ربع بروتين · ربع نشويات',walk:'مشيت',walkS:'مشية اليوم بأي تقسيم',sleep:'نمت كفاية',sleepS:'~٧ ساعات',done:'يومك اكتمل يا بطل ✓ سلسلتك محفوظة',prog:'من ٣ نقرات',guest:'معزوم الليلة',off:'يوم لخبط',week:'ملخص أسبوعي',food:'ابحث عن أكلة بيت',foodPh:'اكتب: فول، كشري، فراخ…',share:'شارك ملخصي',remind:'ذكّرني كل يوم',remindSet:'التذكير المحلي شغال على جهازك',streak:'سلسلة متسامحة',days:'يوم',guestT:'وضع معزوم الليلة — خطتك في ٣ خطوات',guestSteps:['قبل ما تروح بساعة: سناك بروتين خفيف (زبادي أو بيضة) وكوباية مية.','هناك: صحن واحد يبدأ بالسلطة، ربع بروتين، ربع نشويات، وحاجة واحدة بتحبها تستمتع بيها من غير حساب.','ارجع البيت عادي: لا تعويض ولا تجويع بكرة، وجبتك الجاية بنظام الصحن وبس.'],offT:'يوم لخبط — العودة الهادية',offSteps:['اللي فات فات: وجبة واحدة لخبطت ما بتلغيش أسبوعك.','الوجبة الجاية عادية بنظام الصحن، ومشية ١٠ دقايق لو تقدر.','سلسلتك المتسامحة محفوظة النهارده — المهم ما يفوتش مرتين.'],weekT:'ملخص أسبوعك — من غير أوزان',weekSub:'أيامك في آخر ٧ أيام: صحن ومشي ونوم. شاركه لو تحب، من غير أي رقم محرج.',shareTxt:'أسبوعي مع خفّان: ',shareDays:' أيام صحن ومشي ونوم من ٧. خطوة ثابتة كل يوم.',copied:'اتنسخ ملخصك — الصقه وشاركه',noFood:'مش لاقي الأكلة دي — جرّب اسم أبسط، أو اسأل عنها في أكلي',langBtn:'EN'},
+ en:{title:'My Day in a Minute',sub:'One small lesson, one step, 3 taps — day done',lesson:'Today\u2019s lesson',action:'Your step:',plate:'My plate',plateS:'Half veg · quarter protein · quarter carbs',walk:'I walked',walkS:'Today\u2019s walk, any split',sleep:'I slept enough',sleepS:'~7 hours',done:'Your day is complete ✓ streak kept',prog:'of 3 taps',guest:'Guest tonight',off:'Off day',week:'My week summary',food:'Search home food',foodPh:'Type: foul, koshary, chicken…',share:'Share my summary',remind:'Remind me daily',remindSet:'Local reminder is on, on your device',streak:'Forgiving streak',days:'days',guestT:'Guest tonight mode — your 3-step plan',guestSteps:['An hour before: a light protein snack (yoghurt or an egg) and a glass of water.','There: one plate starting with salad, quarter protein, quarter carbs, and one thing you love, enjoyed without counting.','Back home as normal: no punishment or fasting tomorrow, your next meal is a normal plate.'],offT:'Off day — the calm return',offSteps:['What happened, happened: one messy meal does not cancel your week.','Next meal is a normal plate, plus a 10-minute walk if you can.','Your forgiving streak is kept today — just don\u2019t miss twice.'],weekT:'Your week summary — no weights',weekSub:'Your last 7 days: plate, walk and sleep. Share it if you like, with no embarrassing numbers.',shareTxt:'My week with Khaffan: ',shareDays:' plate, walk and sleep days out of 7. One steady step every day.',copied:'Summary copied — paste and share it',noFood:'Not found — try a simpler name, or ask in My Food',langBtn:'عربي'}
+};
+function gfLang(){ try{ return localStorage.getItem('khaffan_gf_lang')==='en'?'en':'ar'; }catch(e){ return 'ar'; } }
+window.gfSetLang=function(){ try{ localStorage.setItem('khaffan_gf_lang', gfLang()==='en'?'ar':'en'); }catch(e){} renderHome(); };
+function gfDay(k){ if(!state.logs[k]) state.logs[k]={walk:false,water:false,sleep:false}; return state.logs[k]; }
+function gfForgivingStreak(){
+ var n=0,d=new Date(),k=todayKey(d),L=state.logs[k];
+ function ok(x){ return x&&((x.plate&&x.walk&&x.sleep)||(x.mode&&(x.plate||x.walk||x.sleep))); }
+ if(!ok(L)) d.setDate(d.getDate()-1);
+ while(ok(state.logs[todayKey(d)])){ n++; d.setDate(d.getDate()-1); if(n>400) break; }
+ return n;
+}
+window.gfTap=function(key){
+ var log=gfDay(todayKey()); log[key]=!log[key]; saveState(); renderHome();
+ var t=GF_T[gfLang()];
+ if(log.plate&&log.walk&&log.sleep) toast(t.done);
+};
+window.gfMode=function(m){
+ var log=gfDay(todayKey()); log.mode=(log.mode===m?null:m); saveState(); renderHome();
+ var p=document.getElementById('gfPanel-'+m); if(p&&log.mode) p.classList.add('on');
+};
+window.gfPanel=function(id){
+ ['guest','off','week','food'].forEach(function(x){ var p=document.getElementById('gfPanel-'+x); if(p) p.classList.toggle('on', x===id&&!p.classList.contains('on')); });
+};
+window.gfFood=function(q){
+ var lang=gfLang(),t=GF_T[lang],box=document.getElementById('gfFoodOut'); if(!box) return;
+ q=(q||'').trim().toLowerCase(); if(!q){ box.innerHTML=''; return; }
+ var hits=GF_FOODS.filter(function(f){ return f[0].indexOf(q)>=0||f[2].toLowerCase().indexOf(q)>=0; });
+ box.innerHTML=hits.length?hits.map(function(f){
+   return '<div class="gf-food"><b>'+esc(lang==='en'?f[2]:f[0])+'</b><small>'+esc(lang==='en'?f[3]:f[1])+'</small></div>';
+ }).join(''):'<div class="gf-food">'+esc(t.noFood)+'</div>';
+};
+function gfWeekCounts(){
+ var c={plate:0,walk:0,sleep:0,full:0,mode:0},days=[];
+ for(var i=6;i>=0;i--){ var d=new Date(); d.setDate(d.getDate()-i); var k=todayKey(d),L=state.logs[k]||{};
+   if(L.plate)c.plate++; if(L.walk)c.walk++; if(L.sleep)c.sleep++; if(L.mode)c.mode++;
+   var score=(L.plate?1:0)+(L.walk?1:0)+(L.sleep?1:0); if(score===3)c.full++;
+   days.push({d:d,score:score,mode:!!L.mode}); }
+ return {c:c,days:days};
+}
+window.gfShare=function(){
+ var t=GF_T[gfLang()],w=gfWeekCounts();
+ var txt=t.shareTxt+Math.max(w.c.plate,w.c.walk,w.c.sleep)+t.shareDays;
+ if(navigator.share){ navigator.share({text:txt}).catch(function(){}); }
+ else if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ toast(t.copied); }).catch(function(){}); }
+};
+window.gfRemind=function(){
+ var t=GF_T[gfLang()];
+ try{ localStorage.setItem('khaffan_gf_remind','20:00'); }catch(e){}
+ if('Notification' in window && Notification.permission==='default'){ Notification.requestPermission().catch(function(){}); }
+ toast(t.remindSet+' · 20:00');
+};
+function gfCardHTML(){
+ var lang=gfLang(),t=GF_T[lang],log=gfDay(todayKey());
+ var lesson=GF_LESSONS[dayOfYear()%GF_LESSONS.length][lang];
+ var done=(log.plate?1:0)+(log.walk?1:0)+(log.sleep?1:0);
+ var w=gfWeekCounts();
+ var dayNames=lang==='en'?['Su','Mo','Tu','We','Th','Fr','Sa']:['أحد','اتنين','تلات','أربع','خميس','جمعة','سبت'];
+ var weekHTML=w.days.map(function(x){
+   var cls=x.score===3?'full':(x.mode?'mode':(x.score>0?'part':''));
+   return '<div class="gf-day '+cls+'"><div class="gf-dot">'+(x.score===3?'✓':(x.mode?'◐':x.score||'·'))+'</div>'+dayNames[x.d.getDay()]+'</div>';
+ }).join('');
+ return '<div class="gf-card" id="gfCard" dir="'+(lang==='en'?'ltr':'rtl')+'">'
+  +'<button type="button" class="gf-lang" onclick="gfSetLang()">'+t.langBtn+'</button>'
+  +'<h3>'+ic('target',22)+' '+esc(t.title)+'</h3><div class="gf-sub">'+esc(t.sub)+' · '+esc(t.streak)+': <b>'+fmt(gfForgivingStreak())+'</b> '+esc(t.days)+'</div>'
+  +'<div class="gf-lesson"><b>'+esc(t.lesson)+': '+esc(lesson[0])+'</b><br>'+esc(lesson[1])+'<br><b>'+esc(t.action)+'</b> '+esc(lesson[2])+'</div>'
+  +'<div class="gf-taps">'
+  +'<button type="button" class="gf-tap'+(log.plate?' on':'')+'" onclick="gfTap(\'plate\')">'+(log.plate?'✓ ':'')+esc(t.plate)+'<small>'+esc(t.plateS)+'</small></button>'
+  +'<button type="button" class="gf-tap'+(log.walk?' on':'')+'" onclick="gfTap(\'walk\')">'+(log.walk?'✓ ':'')+esc(t.walk)+'<small>'+esc(t.walkS)+'</small></button>'
+  +'<button type="button" class="gf-tap'+(log.sleep?' on':'')+'" onclick="gfTap(\'sleep\')">'+(log.sleep?'✓ ':'')+esc(t.sleep)+'<small>'+esc(t.sleepS)+'</small></button>'
+  +'</div>'
+  +'<div class="gf-bar"><i style="width:'+Math.round(done/3*100)+'%"></i></div>'
+  +'<div class="gf-sub">'+fmt(done)+' '+esc(t.prog)+(done===3?' · '+esc(t.done):'')+'</div>'
+  +'<div class="gf-row">'
+  +'<button type="button" class="gf-btn" onclick="gfMode(\'guest\')">'+esc(t.guest)+(log.mode==='guest'?' ✓':'')+'</button>'
+  +'<button type="button" class="gf-btn" onclick="gfMode(\'off\')">'+esc(t.off)+(log.mode==='off'?' ✓':'')+'</button>'
+  +'</div><div class="gf-row">'
+  +'<button type="button" class="gf-btn ghost2" onclick="gfPanel(\'week\')">'+esc(t.week)+'</button>'
+  +'<button type="button" class="gf-btn ghost2" onclick="gfPanel(\'food\')">'+esc(t.food)+'</button>'
+  +'<button type="button" class="gf-btn ghost2" onclick="gfRemind()">'+esc(t.remind)+'</button>'
+  +'</div>'
+  +'<div class="gf-panel'+(log.mode==='guest'?' on':'')+'" id="gfPanel-guest"><h4>'+esc(t.guestT)+'</h4><ol>'+t.guestSteps.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol></div>'
+  +'<div class="gf-panel'+(log.mode==='off'?' on':'')+'" id="gfPanel-off"><h4>'+esc(t.offT)+'</h4><ol>'+t.offSteps.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol></div>'
+  +'<div class="gf-panel" id="gfPanel-week"><h4>'+esc(t.weekT)+'</h4><div>'+esc(t.weekSub)+'</div><div class="gf-week">'+weekHTML+'</div>'
+  +'<div>'+esc(t.plate)+': <b>'+fmt(w.c.plate)+'/٧</b> · '+esc(t.walk)+': <b>'+fmt(w.c.walk)+'/٧</b> · '+esc(t.sleep)+': <b>'+fmt(w.c.sleep)+'/٧</b></div>'
+  +'<div class="gf-row"><button type="button" class="gf-btn" onclick="gfShare()">'+esc(t.share)+'</button></div></div>'
+  +'<div class="gf-panel" id="gfPanel-food"><h4>'+esc(t.food)+'</h4><input class="gf-search" type="search" placeholder="'+esc(t.foodPh)+'" oninput="gfFood(this.value)" aria-label="'+esc(t.food)+'"><div id="gfFoodOut"></div></div>'
+  +'</div>';
+}
+var _rhGF=renderHome;
+renderHome=function(){
+ _rhGF(); if(!state.profile) return;
+ try{
+   var el=document.getElementById('page-home'); if(!el||el.querySelector('#gfCard')) return;
+   var anchor=el.querySelector('.simple4')||el.querySelector('.dash');
+   var div=document.createElement('div'); div.innerHTML=gfCardHTML();
+   if(anchor) anchor.insertAdjacentElement('afterend',div.firstChild);
+   else el.insertBefore(div.firstChild,el.firstChild);
+ }catch(e){}
+};
+if(typeof currentPage!=='undefined'&&currentPage==='home'&&state.profile) renderHome();
+})();
+</script>
+<!-- /GLOBAL-FEATURES -->
 </body>
 </html>
