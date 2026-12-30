@@ -12,7 +12,11 @@
 <meta property="og:title" content="Khaffan — Your Personal Virtual Coach for Weight Management in 12 Weeks">
 <meta property="og:description" content="Eat from the same family pot. Half vegetables, quarter protein, quarter carbs. No counting, no separate diet food, no endless subscription.">
 <meta property="og:url" content="https://engabdelmonie.github.io/khaffan/en/">
+<meta property="og:image" content="https://engabdelmonie.github.io/khaffan/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Khaffan — Your Personal Virtual Coach for Weight Management in 12 Weeks">
+<meta name="twitter:description" content="Eat from the same family pot. Half vegetables, quarter protein, quarter carbs.">
+<meta name="twitter:image" content="https://engabdelmonie.github.io/khaffan/og-image.jpg">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Khaffan — Your Personal Virtual Coach","description":"12-week weight-management programme based on home food and plate ratios, data on your device, one payment.","offers":{"@type":"Offer","priceCurrency":"USD","price":"19","availability":"https://schema.org/InStock"}}
 </script>
@@ -47,6 +51,25 @@ small{color:#68766c}
 </ul>
 </section>
 
+<section class="card" id="freetool">
+<h2>Try it free: BMI calculator</h2>
+<p>Enter your height and weight to see your body mass index and its general category. It is a follow-up indicator only; muscle, fat distribution and your health condition all matter, and medication decisions stay with your doctor.</p>
+<label>Height (cm) <input id="bmiH" type="number" inputmode="decimal" min="80" max="250" style="padding:12px;border:1px solid #cbb;border-radius:10px;width:130px"></label>
+<label>Weight (kg) <input id="bmiW" type="number" inputmode="decimal" min="25" max="350" style="padding:12px;border:1px solid #cbb;border-radius:10px;width:130px"></label>
+<button type="button" class="cta" style="border:0;cursor:pointer" onclick="calcBmiEn()">Calculate BMI</button>
+<p id="bmiOut" aria-live="polite" style="font-weight:700"></p>
+<script>function calcBmiEn(){var h=parseFloat(document.getElementById('bmiH').value)/100,w=parseFloat(document.getElementById('bmiW').value),o=document.getElementById('bmiOut');if(!h||!w||h<0.8||h>2.5||w<25||w>350){o.textContent='Please enter a valid height and weight.';return}var b=w/(h*h),c=b<18.5?'underweight range':b<25?'healthy range':b<30?'overweight range':'obesity range';o.textContent='Your BMI is '+b.toFixed(1)+' ('+c+').'}</script>
+</section>
+
+<section class="card" id="faq">
+<h2>Frequently asked questions</h2>
+<details><summary>Do I need a gym membership?</summary><p>No. The home bodyweight track is complete on its own, and a full gym track runs in parallel if you have one.</p></details>
+<details><summary>Will I count calories every day?</summary><p>No. The plate system with hand measures is the main method, with an optional food log if you like numbers.</p></details>
+<details><summary>Where is my data stored?</summary><p>Your health data stays on your device. This sales page uses an aggregate visit counter, and analytics cookies only with your consent, as explained in the privacy policy.</p></details>
+<details><summary>Does it work offline?</summary><p>Yes, after the first load the app works offline. Exercise videos need internet because they play from YouTube.</p></details>
+<details><summary>Is the price monthly?</summary><p>No. One payment for the full programme, with no subscription and no automatic renewal.</p></details>
+</section>
+
 <section class="card">
 <h2>World price</h2>
 <p class="price">$19 <small>first cohort, instead of $39 — one payment for the 12-week programme</small></p>
@@ -57,10 +80,12 @@ small{color:#68766c}
 <section class="card">
 <h2>Honest boundaries</h2>
 <p>Khaffan is your personal virtual coach for organising food, movement, sleep and follow-up. It does not promise a number or a result. If you have a health condition, take medication, or are pregnant, medication and treatment decisions always stay with your treating doctor.</p>
+<p><a href="../privacy.html">Privacy Policy</a> · <a href="../terms.html">Terms of Use</a> · <a href="../refund.html">Refund Policy</a></p>
 <p><a href="../">النسخة العربية</a></p>
 </section>
 </main>
 <p style="max-width:900px;margin:18px auto;padding:0 16px;font-size:12.5px;line-height:1.8;opacity:.75">We use a Cloudflare visit counter to learn in general terms how many visits our pages receive (country, referring site, device and browser type), so we can improve the site. This counter uses no cookies, does not identify you personally, and does not track you across other websites.</p>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a4fcee71bebe4ec88f170e9793691d86"}'></script><!-- End Cloudflare Web Analytics -->
+<script defer src="../consent-banner.js"></script>
 </body>
 </html>
